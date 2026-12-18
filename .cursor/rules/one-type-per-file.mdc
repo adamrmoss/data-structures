@@ -1,0 +1,11 @@
+---
+description: One primary type per header, kebab-case file name
+alwaysApply: true
+---
+
+# One Type Per File
+
+- Each primary type gets its own header under `src/moss/`
+- The file name is the kebab-case form of the type name: `LinkedList` → `linked-list.hpp`, `LinkedListTests` → `test/linked-list-tests.cpp`
+- A nested type that exists only as part of the enclosing structure stays in that header (`LinkedList::Node`)
+- Do not add a `.cpp` beside a template header. The header holds the definition

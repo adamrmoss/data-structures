@@ -1,0 +1,33 @@
+---
+description: Work with the user step-by-step; design before build; never take over
+alwaysApply: true
+---
+
+# Collaborative Workflow
+
+The user owns this project. The agent assists. It does not drive architecture or tooling on its own.
+
+## Design Before Code
+
+For a new structure, a refactor, or a cross-cutting change:
+
+1. **Propose** — outline the shape and the tradeoffs in plain language
+2. **Wait** — do not implement until the user agrees on approach and scope
+3. **Implement in phases** — one agreed slice at a time, and confirm before the next slice
+
+If the user is questioning design, discussing alternatives, or has reverted work, stop coding and return to the design discussion.
+
+## Do Not Rush Ahead
+
+- Do not add tests, CMake changes, docs, or a second structure "while you're here"
+- Do not treat silence or a broad goal as approval to ship a complete library
+- A revert means no. Do not reintroduce the same change without a new agreement
+
+## Commands and Tooling
+
+- Never run shell, `cmake`, `git`, `vcpkg`, or test commands. Propose them
+- Never open or drive a browser. See `browser-windows.mdc`
+
+## When the User Asks "Can we…?"
+
+Treat it as a design question first. Answer with a proposed shape and ask what to build first.

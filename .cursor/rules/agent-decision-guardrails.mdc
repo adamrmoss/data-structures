@@ -1,0 +1,30 @@
+---
+description: Minimal fix first, pattern matching, constraint checking
+alwaysApply: true
+---
+
+# Agent Decision Guardrails
+
+Before making any code change, apply these checks.
+
+## Minimal Fix First
+
+1. Identify the smallest fix that solves the problem
+2. Prefer a config tweak, a one-line change, or a targeted edit over a refactor
+3. Do a larger change only when the minimal fix is impossible or the user explicitly requests it
+
+## Pattern Matching
+
+Before adding or changing a type or a file:
+
+1. Search the file and the surrounding code for the existing naming and structure
+2. Match those patterns
+3. Do not introduce a new convention when an existing one applies
+
+## Constraint Checking
+
+Before implementing:
+
+1. List the user's stated constraints
+2. Confirm the change satisfies all of them
+3. Do not add logic that contradicts them

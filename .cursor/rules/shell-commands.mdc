@@ -1,0 +1,27 @@
+---
+description: Propose shell and CLI commands; never run them
+alwaysApply: true
+---
+
+# Shell Commands
+
+- Never run shell or CLI commands. Propose them for the user to run at their discretion
+- This includes `cmake`, the compiler, the linker, `ctest`, `vcpkg`, `git`, and formatters
+- Editing `CMakeLists.txt` and other project source is normal work. Running it is not
+- Do not start a configure, a build, a test binary, or an IDE task that runs those tools
+
+When a build or test is the right next step, hand the user the commands:
+
+```bash
+cmake -S /Volumes/Projects/data-structures -B /Volumes/Projects/data-structures/build -DCMAKE_CXX_STANDARD=20
+cmake --build /Volumes/Projects/data-structures/build
+ctest --test-dir /Volumes/Projects/data-structures/build --output-on-failure
+```
+
+After the user has created a target, help with the source, the wiring, and the docs.
+
+## Scripts
+
+- Host scripts live at the repo root, not under a `scripts/` directory
+- A header comment says what the script does and any prerequisite that is not obvious
+- Do not add a usage block. The path is the invocation

@@ -1,0 +1,52 @@
+---
+description: GoogleTest fixtures under test/, one file per structure
+alwaysApply: true
+---
+
+# Testing
+
+Tests live in `test/` and are not installed. Do not add a test until the user asks for it.
+
+## Shape
+
+- GoogleTest. The test target links `gtest_main`. Do not write a `main` in a test file
+- One file per structure: `test/linked-list-tests.cpp` for `LinkedList`
+- The fixture class is named for the type: `LinkedListTests`
+- The fixture and the `TEST_F` bodies sit in namespace `moss`
+- Include the header under test first, then `gtest/gtest.h`
+- `EXPECT_*` checks the result and continues. `ASSERT_*` stops the test when a later line depends on the check
+- Test code may use GoogleTest and the C++ standard library. `src/moss/` may not. See `library-boundary.mdc`
+- Propose the `vcpkg`, CMake, and `ctest` commands. Do not run them
+
+## What to test
+
+- Behavior of the structure: insertion, removal, lookup, emptiness, and the boundary values
+- A type with no branching and no ownership does not need a test
+
+## What not to test
+
+- CMake wiring, the install rule, and the interface-library target
+
+```cpp
+#include <moss/linked-list.hpp>
+
+#include <gtest/gtest.h>
+
+namespace moss
+{
+
+class LinkedListTests : public ::testing::Test
+{
+protected:
+    LinkedList<int> values;
+};
+
+TEST_F(LinkedListTests, AddIncreasesCount)
+{
+    this->values.add(1);
+
+    EXPECT_EQ(this->values.count(), 1);
+}
+
+}
+```
