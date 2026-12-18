@@ -1,15 +1,19 @@
+#include <moss/array-list.hpp>
 #include <moss/character.hpp>
 #include <moss/exception.hpp>
+#include <moss/linked-list.hpp>
 #include <moss/string.hpp>
 
+#include <stddef.h>
 #include <stdio.h>
 
 using namespace moss;
 
 static void printCharacter(const Character& character);
 static void printString(const String& text);
+static void printList(const List<int>& values);
 
-/// Construct a few code points and strings, and print them.
+/// Construct a few code points, strings, and lists, and print them.
 /// @return Zero.
 int main()
 {
@@ -80,6 +84,97 @@ int main()
         printf("index: %s\n", error.message());
     }
 
+    // Build a short linked list and an array list long enough to grow past 4 slots.
+    LinkedList<int> linked = LinkedList<int>::of(1, 2, 3);
+    ArrayList<int> values = ArrayList<int>::of(1, 2, 3, 4, 5);
+    List<int>& linkedList = linked;
+    List<int>& arrayList = values;
+
+    printf("linked: ");
+    printList(linkedList);
+    printf("array: ");
+    printList(arrayList);
+
+    // Append, prepend, and replace the front element.
+    linkedList.push(4);
+    linkedList.unshift(0);
+    linkedList[0] = 8;
+
+    // Index 4 walks this linked list from the tail.
+    printf("linked edited: ");
+    printList(linkedList);
+
+    arrayList.push(6);
+    arrayList.unshift(0);
+    arrayList[0] = 8;
+    printf("array edited: ");
+    printList(arrayList);
+
+    // Remove from both ends.
+    printf("linked pop %d\n", linkedList.pop());
+    printf("linked shift %d\n", linkedList.shift());
+    printf("linked trimmed: ");
+    printList(linkedList);
+
+    printf("array pop %d\n", arrayList.pop());
+    printf("array shift %d\n", arrayList.shift());
+    printf("array trimmed: ");
+    printList(arrayList);
+
+    // Copy owns the same elements. A move leaves the source empty.
+    LinkedList<int> linkedCopy = linked;
+    printf("linked copy: ");
+    printList(linkedCopy);
+
+    LinkedList<int> linkedTaken = static_cast<LinkedList<int>&&>(linkedCopy);
+    unsigned long linkedSourceCount = static_cast<unsigned long>(linkedCopy.count());
+    printf("moved linked, source count %lu: ", linkedSourceCount);
+    printList(linkedTaken);
+
+    ArrayList<int> arrayCopy = values;
+    printf("array copy: ");
+    printList(arrayCopy);
+
+    ArrayList<int> arrayTaken = static_cast<ArrayList<int>&&>(arrayCopy);
+    unsigned long arraySourceCount = static_cast<unsigned long>(arrayCopy.count());
+    printf("moved array, source count %lu: ", arraySourceCount);
+    printList(arrayTaken);
+
+    // An empty of() has no elements.
+    LinkedList<int> emptyLinked = LinkedList<int>::of();
+    ArrayList<int> emptyArray = ArrayList<int>::of();
+    printf("empty linked: %s\n", emptyLinked.isEmpty() ? "true" : "false");
+    printf("empty array: %s\n", emptyArray.isEmpty() ? "true" : "false");
+
+    // Pop until the linked list is empty.
+    while (!linkedList.isEmpty())
+    {
+        linkedList.pop();
+    }
+
+    printf("cleared linked: %s\n", linkedList.isEmpty() ? "true" : "false");
+
+    // Reject pop on an empty list and an index past the end.
+    try
+    {
+        linkedList.pop();
+        printf("accepted pop\n");
+    }
+    catch (const Exception& error)
+    {
+        printf("empty: %s\n", error.message());
+    }
+
+    try
+    {
+        arrayList[arrayList.count()];
+        printf("accepted index\n");
+    }
+    catch (const Exception& error)
+    {
+        printf("index: %s\n", error.message());
+    }
+
     return 0;
 }
 
@@ -107,4 +202,21 @@ static void printString(const String& text)
     {
         printCharacter(character);
     }
+}
+
+/// Print a list count and each element.
+/// @param values List to print.
+static void printList(const List<int>& values)
+{
+    // %lu prints the count. %d prints each int.
+    unsigned long count = static_cast<unsigned long>(values.count());
+    printf("count %lu:", count);
+
+    // Walk each element through the list interface.
+    for (size_t index = 0; index < values.count(); index++)
+    {
+        printf(" %d", values[index]);
+    }
+
+    printf("\n");
 }
