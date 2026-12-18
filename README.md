@@ -1,2 +1,6 @@
 # data-structures
-C++ data structures library
+
+Header-only C++ data structures library.
+
+Adam R Moss
+Dietz-Moss Publishing
