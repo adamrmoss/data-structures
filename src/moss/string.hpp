@@ -19,109 +19,6 @@ private:
     size_t byteCount;
     size_t characterCount;
 
-    static bool readContinuation(const char* text, size_t offset, unsigned char* byte)
-    {
-        // A continuation is 10xxxxxx. The terminator and any other lead fail the sequence.
-        unsigned char value = static_cast<unsigned char>(text[offset]);
-
-        if ((value & 0xC0) != 0x80)
-        {
-            return false;
-        }
-
-        *byte = value;
-        return true;
-    }
-
-    static size_t decode(const char* text, char32_t* codePoint)
-    {
-        unsigned char lead = static_cast<unsigned char>(text[0]);
-
-        // One ASCII byte is one code point.
-        if (lead <= 0x7F)
-        {
-            *codePoint = lead;
-            return 1;
-        }
-
-        // Two-byte sequences start at C2. C0 and C1 are overlong ASCII.
-        if (lead >= 0xC2 && lead <= 0xDF)
-        {
-            unsigned char second = 0;
-
-            if (!String::readContinuation(text, 1, &second))
-            {
-                return 0;
-            }
-
-            *codePoint = (static_cast<char32_t>(lead & 0x1F) << 6)
-                | static_cast<char32_t>(second & 0x3F);
-            return 2;
-        }
-
-        // Three-byte sequences. E0 rejects an overlong form, and ED rejects a surrogate.
-        if (lead >= 0xE0 && lead <= 0xEF)
-        {
-            unsigned char second = 0;
-            unsigned char third = 0;
-
-            if (!String::readContinuation(text, 1, &second)
-                || !String::readContinuation(text, 2, &third))
-            {
-                return 0;
-            }
-
-            if (lead == 0xE0 && second < 0xA0)
-            {
-                return 0;
-            }
-
-            if (lead == 0xED && second >= 0xA0)
-            {
-                return 0;
-            }
-
-            *codePoint = (static_cast<char32_t>(lead & 0x0F) << 12)
-                | (static_cast<char32_t>(second & 0x3F) << 6)
-                | static_cast<char32_t>(third & 0x3F);
-            return 3;
-        }
-
-        // Four-byte sequences. F0 rejects an overlong form, and F4 stops at U+10FFFF.
-        if (lead >= 0xF0 && lead <= 0xF4)
-        {
-            unsigned char second = 0;
-            unsigned char third = 0;
-            unsigned char fourth = 0;
-
-            if (!String::readContinuation(text, 1, &second)
-                || !String::readContinuation(text, 2, &third)
-                || !String::readContinuation(text, 3, &fourth))
-            {
-                return 0;
-            }
-
-            if (lead == 0xF0 && second < 0x90)
-            {
-                return 0;
-            }
-
-            if (lead == 0xF4 && second >= 0x90)
-            {
-                return 0;
-            }
-
-            *codePoint = (static_cast<char32_t>(lead & 0x07) << 18)
-                | (static_cast<char32_t>(second & 0x3F) << 12)
-                | (static_cast<char32_t>(third & 0x3F) << 6)
-                | static_cast<char32_t>(fourth & 0x3F);
-            return 4;
-        }
-
-        // A continuation byte, or a lead above F4, is not a sequence.
-        return 0;
-    }
-
     void leaveEmpty()
     {
         // Own a new empty C string. The caller has already taken the previous buffer.
@@ -153,7 +50,7 @@ public:
         {
             // Decode the code point at this position.
             char32_t codePoint = 0;
-            String::decode(this->position, &codePoint);
+            Character::decode(this->position, &codePoint);
             return Character(codePoint);
         }
 
@@ -163,7 +60,7 @@ public:
         {
             // Step over the UTF-8 sequence at this position.
             char32_t codePoint = 0;
-            size_t length = String::decode(this->position, &codePoint);
+            size_t length = Character::decode(this->position, &codePoint);
             this->position += length;
             return *this;
         }
@@ -180,9 +77,9 @@ public:
     /// Copy a C string of well-formed UTF-8.
     /// @param text Null-terminated UTF-8 bytes to copy.
     String(const char* text)
-        : bytes(nullptr)
-        , byteCount(0)
-        , characterCount(0)
+        : bytes(nullptr),
+          byteCount(0),
+          characterCount(0)
     {
         // Reject a missing C string.
         if (text == nullptr)
@@ -198,7 +95,7 @@ public:
         while (*cursor != '\0')
         {
             char32_t codePoint = 0;
-            size_t length = String::decode(cursor, &codePoint);
+            size_t length = Character::decode(cursor, &codePoint);
 
             if (length == 0)
             {
@@ -226,9 +123,9 @@ public:
     /// Copy the owned C string.
     /// @param other String to copy.
     String(const String& other)
-        : bytes(nullptr)
-        , byteCount(other.byteCount)
-        , characterCount(other.characterCount)
+        : bytes(nullptr),
+          byteCount(other.byteCount),
+          characterCount(other.characterCount)
     {
         // Own a separate copy of the C string.
         this->bytes = new char[other.byteCount + 1];
@@ -260,9 +157,9 @@ public:
     /// Take the C string from other and leave other empty.
     /// @param other String to take.
     String(String&& other)
-        : bytes(other.bytes)
-        , byteCount(other.byteCount)
-        , characterCount(other.characterCount)
+        : bytes(other.bytes),
+          byteCount(other.byteCount),
+          characterCount(other.characterCount)
     {
         // Leave the source holding an empty C string.
         other.leaveEmpty();

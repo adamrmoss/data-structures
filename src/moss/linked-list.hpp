@@ -89,9 +89,9 @@ private:
 public:
     /// Construct an empty list.
     LinkedList()
-        : head(nullptr)
-        , tail(nullptr)
-        , elementCount(0)
+        : head(nullptr),
+          tail(nullptr),
+          elementCount(0)
     {
     }
 
@@ -104,9 +104,9 @@ public:
     /// Copy the elements from other, front to back.
     /// @param other List to copy.
     LinkedList(const LinkedList& other)
-        : head(nullptr)
-        , tail(nullptr)
-        , elementCount(0)
+        : head(nullptr),
+          tail(nullptr),
+          elementCount(0)
     {
         // Append each element from front to back.
         const Node* current = other.head;
@@ -142,9 +142,9 @@ public:
     /// Take the nodes from other and leave other empty.
     /// @param other List to take.
     LinkedList(LinkedList&& other)
-        : head(other.head)
-        , tail(other.tail)
-        , elementCount(other.elementCount)
+        : head(other.head),
+          tail(other.tail),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no nodes.
         other.leaveEmpty();

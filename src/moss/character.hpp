@@ -20,11 +20,25 @@ struct EncodedCharacter
 };
 
 /// One Unicode code point, from U+0000 through U+10FFFF, including surrogates.
-/// `encode` writes that code point as UTF-8 bytes.
+/// `decode` reads one code point from UTF-8 bytes, and `encode` writes that code point as UTF-8 bytes.
 class Character : public Comparable<Character>
 {
 private:
     char32_t codePointValue;
+
+    static bool readContinuation(const char* text, size_t offset, unsigned char* byte)
+    {
+        // A continuation is 10xxxxxx. The terminator and any other lead fail the sequence.
+        unsigned char value = static_cast<unsigned char>(text[offset]);
+
+        if ((value & 0xC0) != 0x80)
+        {
+            return false;
+        }
+
+        *byte = value;
+        return true;
+    }
 
 public:
     /// Lowest Unicode code point, U+0000.
@@ -59,6 +73,90 @@ public:
     char32_t codePoint() const
     {
         return this->codePointValue;
+    }
+
+    /// Read one code point from UTF-8 text.
+    /// @param text Bytes to read. The sequence starts at the first byte.
+    /// @param codePoint Receives the code point when the sequence is well-formed.
+    /// @return The number of bytes consumed, or 0 when the sequence is ill-formed.
+    static size_t decode(const char* text, char32_t* codePoint)
+    {
+        unsigned char lead = static_cast<unsigned char>(text[0]);
+
+        // One ASCII byte is one code point.
+        if (lead <= 0x7F)
+        {
+            *codePoint = lead;
+            return 1;
+        }
+
+        // Two-byte sequences start at C2. C0 and C1 are overlong ASCII.
+        if (lead >= 0xC2 && lead <= 0xDF)
+        {
+            unsigned char second = 0;
+
+            if (!Character::readContinuation(text, 1, &second))
+            {
+                return 0;
+            }
+
+            *codePoint = (static_cast<char32_t>(lead & 0x1F) << 6) | static_cast<char32_t>(second & 0x3F);
+            return 2;
+        }
+
+        // Three-byte sequences. E0 rejects an overlong form, and ED rejects a surrogate.
+        if (lead >= 0xE0 && lead <= 0xEF)
+        {
+            unsigned char second = 0;
+            unsigned char third = 0;
+
+            if (!Character::readContinuation(text, 1, &second) || !Character::readContinuation(text, 2, &third))
+            {
+                return 0;
+            }
+
+            if (lead == 0xE0 && second < 0xA0)
+            {
+                return 0;
+            }
+
+            if (lead == 0xED && second >= 0xA0)
+            {
+                return 0;
+            }
+
+            *codePoint = (static_cast<char32_t>(lead & 0x0F) << 12) | (static_cast<char32_t>(second & 0x3F) << 6) | static_cast<char32_t>(third & 0x3F);
+            return 3;
+        }
+
+        // Four-byte sequences. F0 rejects an overlong form, and F4 stops at U+10FFFF.
+        if (lead >= 0xF0 && lead <= 0xF4)
+        {
+            unsigned char second = 0;
+            unsigned char third = 0;
+            unsigned char fourth = 0;
+
+            if (!Character::readContinuation(text, 1, &second) || !Character::readContinuation(text, 2, &third) || !Character::readContinuation(text, 3, &fourth))
+            {
+                return 0;
+            }
+
+            if (lead == 0xF0 && second < 0x90)
+            {
+                return 0;
+            }
+
+            if (lead == 0xF4 && second >= 0x90)
+            {
+                return 0;
+            }
+
+            *codePoint = (static_cast<char32_t>(lead & 0x07) << 18) | (static_cast<char32_t>(second & 0x3F) << 12) | (static_cast<char32_t>(third & 0x3F) << 6) | static_cast<char32_t>(fourth & 0x3F);
+            return 4;
+        }
+
+        // A continuation byte, or a lead above F4, is not a sequence.
+        return 0;
     }
 
     /// Encode this code point as UTF-8.
@@ -110,21 +208,10 @@ public:
 
     /// Order this code point against other by numeric value.
     /// @param other Code point to compare.
-    /// @return Negative when this value is lower, zero when equal, positive when higher.
+    /// @return This code point minus other. Negative when this value is lower, zero when equal, positive when higher.
     int compareTo(const Character& other) const
     {
-        // Order by the numeric code point.
-        if (this->codePointValue < other.codePointValue)
-        {
-            return -1;
-        }
-
-        if (this->codePointValue > other.codePointValue)
-        {
-            return 1;
-        }
-
-        return 0;
+        return static_cast<int>(this->codePointValue) - static_cast<int>(other.codePointValue);
     }
 };
 

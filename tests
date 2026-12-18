@@ -1,0 +1,25 @@
+#!/bin/sh
+# Compile the GoogleTest suites into ./out/tests and run them.
+# Homebrew vcpkg is only the tool. When VCPKG_ROOT is unset, the registry is cloned into ./out/vcpkg.
+
+set -e
+
+mkdir -p ./out
+
+if [ -z "$VCPKG_ROOT" ]; then
+    VCPKG_ROOT="$(pwd)/out/vcpkg"
+    export VCPKG_ROOT
+
+    if [ ! -f "$VCPKG_ROOT/.vcpkg-root" ]; then
+        git clone --depth 1 https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+    fi
+fi
+
+vcpkg install gtest
+
+# gtest_main lives in lib/manual-link. The installed pkg-config file names both directories.
+pc_file=$(find "$VCPKG_ROOT/installed" -path '*/lib/pkgconfig/gtest_main.pc' ! -path '*/debug/*' -print -quit)
+export PKG_CONFIG_PATH="$(dirname "$pc_file")"
+
+g++ -std=c++20 -I ./src $(pkg-config --cflags gtest_main) ./test/*.cpp $(pkg-config --libs gtest_main) -pthread -o ./out/tests
+./out/tests

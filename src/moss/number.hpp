@@ -30,21 +30,10 @@ public:
 
     /// Order this number against other by numeric value.
     /// @param other Number to compare.
-    /// @return Negative when this value is lower, zero when equal, positive when higher.
-    int compareTo(const Number<N>& other) const
+    /// @return This value minus other. Negative when this value is lower, zero when equal, positive when higher.
+    N compareTo(const Number<N>& other) const
     {
-        // Order by the primitive value.
-        if (this->numericValue < other.numericValue)
-        {
-            return -1;
-        }
-
-        if (this->numericValue > other.numericValue)
-        {
-            return 1;
-        }
-
-        return 0;
+        return this->numericValue - other.numericValue;
     }
 };
 
