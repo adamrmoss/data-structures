@@ -52,7 +52,8 @@ The top of a file is the table of contents. The entry point comes before the fun
 - A `struct` is a C struct: public data only, no methods, and no access heading
 - A `class` has behavior or more than one access section. Label `private:`, then `protected:`, then `public:`. Write each label the class uses. Members of a class are private by default, and the label is still written
 - Take a required argument by `const` reference. Use a pointer when the value may be absent
-- A conversion is `static_cast<T>(value)`. A C-style cast, if one appears, has a space after the type: `(float) value`
+- A conversion is `static_cast<Target>(value)`. A C-style cast, if one appears, has a space after the type: `(float) value`
+- Name a template parameter for its role (`E`, `C`, `N`), not `T`
 
 ## Members and locals
 
@@ -64,13 +65,13 @@ The top of a file is the table of contents. The entry point comes before the fun
 namespace moss
 {
 
-template <typename T>
+template <typename E>
 class LinkedList
 {
 private:
     struct Node
     {
-        T value;
+        E value;
         Node* next;
     };
 
@@ -115,7 +116,7 @@ public:
 
     /// Insert value at the front of the list.
     /// @param value Value to insert.
-    void add(const T& value)
+    void add(const E& value)
     {
         // Link a node at the front.
         auto node = new Node(value);

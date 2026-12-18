@@ -40,7 +40,7 @@ The Doxygen tags are the C++ form of the C# contract comments: the first sentenc
 /// Return the index of value, or -1 when it is absent.
 /// @param value Value to find.
 /// @return The index, or -1.
-int indexOf(const T& value) const
+int indexOf(const E& value) const
 {
     // Walk until the value appears.
     int index = 0;

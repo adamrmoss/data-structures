@@ -30,5 +30,6 @@ Favor classic object-oriented design. Inheritance is welcome when it states a re
 | Idea | Shape in this library |
 |------|------------------------|
 | Interface | Abstract `List`, concrete `LinkedList` |
+| Ordering | `Comparable<Character>` calls `compareTo` while compiling. No virtual function |
 | Template method | Base owns the algorithm; the subclass fills in a step |
 | Policy | A small type named for the policy, overridden or passed in |

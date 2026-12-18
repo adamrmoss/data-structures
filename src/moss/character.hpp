@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 
+#include <moss/comparable.hpp>
 #include <moss/exception.hpp>
 
 namespace moss
@@ -20,7 +21,7 @@ struct EncodedCharacter
 
 /// One Unicode code point, from U+0000 through U+10FFFF, including surrogates.
 /// `encode` writes that code point as UTF-8 bytes.
-class Character
+class Character : public Comparable<Character>
 {
 private:
     char32_t codePointValue;
@@ -124,54 +125,6 @@ public:
         }
 
         return 0;
-    }
-
-    /// Report whether both objects store the same code point.
-    /// @param other Code point to compare.
-    /// @return True when the code points are equal.
-    bool operator==(const Character& other) const
-    {
-        return this->compareTo(other) == 0;
-    }
-
-    /// Report whether the code points differ.
-    /// @param other Code point to compare.
-    /// @return True when the code points differ.
-    bool operator!=(const Character& other) const
-    {
-        return this->compareTo(other) != 0;
-    }
-
-    /// Report whether this code point is numerically lower.
-    /// @param other Code point to compare.
-    /// @return True when this code point is lower.
-    bool operator<(const Character& other) const
-    {
-        return this->compareTo(other) < 0;
-    }
-
-    /// Report whether this code point is numerically higher.
-    /// @param other Code point to compare.
-    /// @return True when this code point is higher.
-    bool operator>(const Character& other) const
-    {
-        return this->compareTo(other) > 0;
-    }
-
-    /// Report whether this code point is lower than or equal to other.
-    /// @param other Code point to compare.
-    /// @return True when this code point is lower or equal.
-    bool operator<=(const Character& other) const
-    {
-        return this->compareTo(other) <= 0;
-    }
-
-    /// Report whether this code point is higher than or equal to other.
-    /// @param other Code point to compare.
-    /// @return True when this code point is higher or equal.
-    bool operator>=(const Character& other) const
-    {
-        return this->compareTo(other) >= 0;
     }
 };
 
