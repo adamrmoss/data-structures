@@ -23,6 +23,7 @@ The Doxygen tags are the C++ form of the C# contract comments: the first sentenc
 - `@return` when the method returns a value
 - Keep the summary to one or two action-oriented sentences
 - A trivial accessor can be the contract line alone
+- Put the contract comment on the function definition. A prototype stays bare. Doxygen warns when the same function is documented in both places and keeps only one of the comments
 
 ## Algorithm comments
 

@@ -1,0 +1,2 @@
+mkdir -p ./out
+g++ -std=c++20 -I ./src ./src/main.cpp -o ./out/ds

@@ -8,13 +8,13 @@ Project rules live in `.cursor/rules/`. Every rule here is `alwaysApply: true`.
 | `browser-windows.mdc` | Never open or drive a browser |
 | `classic-oo.mdc` | Inheritance, plain type names, no `I` prefix |
 | `collaborative-workflow.mdc` | Design before code; one slice at a time |
-| `cpp-standards.mdc` | C++20, `moss`, Java-style casing, Allman, `this->`, `auto` |
+| `cpp-standards.mdc` | C++20, `moss`, whole-namespace imports, ToC ordering, Java-style casing, Allman, `this->`, `auto` |
 | `documentation-standards.mdc` | Doxygen contract comments and step comments in method bodies |
 | `domain-decomposition.mdc` | No `Helper`, `Util`, or `Extensions` |
 | `error-ownership-and-recovery.mdc` | Fix generated-code failures; the user runs the compiler |
 | `general-guidelines.mdc` | Layout, paths, editor, index of the other rules |
 | `library-boundary.mdc` | C substrate, `new` / `delete`, moss replaces the C++ standard library |
-| `one-type-per-file.mdc` | Kebab-case header per primary type |
+| `one-aggregate-per-file.mdc` | Kebab-case header per aggregate root |
 | `shell-commands.mdc` | Propose `cmake`, `git`, `vcpkg`, and `ctest`; never run them |
 | `testing.mdc` | GoogleTest under `test/` |
 

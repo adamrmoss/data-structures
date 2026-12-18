@@ -12,8 +12,8 @@ Tests live in `test/` and are not installed. Do not add a test until the user as
 - GoogleTest. The test target links `gtest_main`. Do not write a `main` in a test file
 - One file per structure: `test/linked-list-tests.cpp` for `LinkedList`
 - The fixture class is named for the type: `LinkedListTests`
-- The fixture and the `TEST_F` bodies sit in namespace `moss`
 - Include the header under test first, then `gtest/gtest.h`
+- Import `moss` and `testing` with `using namespace`, then use the short names
 - `EXPECT_*` checks the result and continues. `ASSERT_*` stops the test when a later line depends on the check
 - Test code may use GoogleTest and the C++ standard library. `src/moss/` may not. See `library-boundary.mdc`
 - Propose the `vcpkg`, CMake, and `ctest` commands. Do not run them
@@ -32,10 +32,10 @@ Tests live in `test/` and are not installed. Do not add a test until the user as
 
 #include <gtest/gtest.h>
 
-namespace moss
-{
+using namespace moss;
+using namespace testing;
 
-class LinkedListTests : public ::testing::Test
+class LinkedListTests : public Test
 {
 protected:
     LinkedList<int> values;
@@ -46,7 +46,5 @@ TEST_F(LinkedListTests, AddIncreasesCount)
     this->values.add(1);
 
     EXPECT_EQ(this->values.count(), 1);
-}
-
 }
 ```
