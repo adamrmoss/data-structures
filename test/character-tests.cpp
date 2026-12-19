@@ -1,6 +1,6 @@
-#include <moss/character.hpp>
-
 #include <gtest/gtest.h>
+
+#include <moss/character.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -31,6 +31,22 @@ class CharacterTests : public Test
 {
 };
 
+TEST_F(CharacterTests, DefaultStoresTheLowestCodePoint)
+{
+    Character value;
+
+    EXPECT_EQ(value.codePoint(), 0);
+}
+
+TEST_F(CharacterTests, CopyInitializationStoresTheCodePoint)
+{
+    Character letter = 'A';
+    Character copy = letter;
+
+    EXPECT_EQ(letter.codePoint(), 0x41);
+    EXPECT_EQ(copy.codePoint(), 0x41);
+}
+
 TEST_F(CharacterTests, StoresTheCodePoint)
 {
     Character letter('A');
@@ -40,6 +56,16 @@ TEST_F(CharacterTests, StoresTheCodePoint)
     EXPECT_EQ(letter.codePoint(), 0x41);
     EXPECT_EQ(snowman.codePoint(), 0x2603);
     EXPECT_EQ(grin.codePoint(), 0x1F600);
+}
+
+TEST_F(CharacterTests, EqualCodePointsShareAHash)
+{
+    Character left('A');
+    Character right('A');
+    Character other('Z');
+
+    EXPECT_EQ(left.hash(), right.hash());
+    EXPECT_NE(left.hash(), other.hash());
 }
 
 TEST_F(CharacterTests, AcceptsTheEndsOfTheCodespace)

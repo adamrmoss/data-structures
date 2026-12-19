@@ -15,8 +15,8 @@ Project rules live in `.cursor/rules/`. Every rule here is `alwaysApply: true`.
 | `general-guidelines.mdc` | Layout, paths, editor, index of the other rules |
 | `library-boundary.mdc` | C substrate, `new` / `delete`, moss replaces the C++ standard library |
 | `one-aggregate-per-file.mdc` | Kebab-case header per aggregate root |
-| `shell-commands.mdc` | Propose `cmake`, `git`, `vcpkg`, and `ctest`; never run them |
-| `testing.mdc` | GoogleTest under `test/` |
+| `shell-commands.mdc` | Name `./tests` for a check; never run commands |
+| `testing.mdc` | GoogleTest under `test/`; every feature ships with tests |
 
 ## Layout
 

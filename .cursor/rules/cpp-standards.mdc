@@ -25,7 +25,8 @@ enum class Direction
 ## Files and types
 
 - `#pragma once` is the first line of a header
-- A test file includes the header under test first
+- Includes sit in optional paragraphs, separated by a blank line: C standard library, then third-party frameworks, then `moss/*`
+- Keep each include paragraph sorted
 - What the library may call lives in `library-boundary.mdc`
 - One aggregate root per file lives in `one-aggregate-per-file.mdc`
 

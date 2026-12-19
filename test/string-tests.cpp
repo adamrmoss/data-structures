@@ -1,8 +1,7 @@
-#include <moss/string.hpp>
-
 #include <gtest/gtest.h>
 
 #include <moss/linked-list.hpp>
+#include <moss/string.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -83,6 +82,47 @@ TEST_F(StringTests, EmptyStringHasNoCharacters)
     EXPECT_EQ(empty.count(), 0);
     EXPECT_STREQ(empty.encode(), "");
     EXPECT_FALSE(empty.begin() != empty.end());
+}
+
+TEST_F(StringTests, DefaultIsEmpty)
+{
+    String empty;
+
+    EXPECT_EQ(empty.count(), 0);
+    EXPECT_STREQ(empty.encode(), "");
+    EXPECT_TRUE(empty.isEmpty());
+}
+
+TEST_F(StringTests, EqualTextSharesAHash)
+{
+    String left = "moss";
+    String right = "moss";
+    String other = "tree";
+
+    EXPECT_EQ(left.hash(), right.hash());
+    EXPECT_NE(left.hash(), other.hash());
+}
+
+TEST_F(StringTests, RangeForWalksEveryCharacter)
+{
+    size_t index = 0;
+
+    for (Character value : this->text)
+    {
+        EXPECT_EQ(value.codePoint(), this->text.characterAt(index).codePoint());
+        index++;
+    }
+
+    EXPECT_EQ(index, this->text.count());
+}
+
+TEST_F(StringTests, CopyInitializationFromText)
+{
+    String hello = "hello";
+    String copy = hello;
+
+    EXPECT_STREQ(hello.encode(), "hello");
+    EXPECT_STREQ(copy.encode(), "hello");
 }
 
 TEST_F(StringTests, CopyMatchesAndIsSeparate)

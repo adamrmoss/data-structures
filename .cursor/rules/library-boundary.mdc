@@ -20,4 +20,4 @@ A `moss` container, algorithm, string, iterator, or stream does not call a stand
 
 ## Tests
 
-`test/` may use GoogleTest and the C++ standard library. Test code is not installed. See `testing.mdc`.
+`test/` may use GoogleTest. Test code may not use the C++ standard library. Test code is not installed. See `testing.mdc`.

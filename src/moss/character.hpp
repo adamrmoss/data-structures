@@ -30,12 +30,6 @@ private:
 
     char32_t codePointValue;
 
-    // Slot for `new Character[count]`. String assigns a code point into every element.
-    Character()
-        : codePointValue(0)
-    {
-    }
-
     static bool readContinuation(const char* text, size_t offset, unsigned char* byte)
     {
         // A continuation is 10xxxxxx. The terminator and any other lead fail the sequence.
@@ -56,6 +50,12 @@ public:
 
     /// Highest Unicode code point, U+10FFFF.
     static constexpr char32_t MAX_CODE_POINT = 0x10FFFF;
+
+    /// Store U+0000. Also the slot constructor for `new Character[count]`.
+    Character()
+        : codePointValue(0)
+    {
+    }
 
     /// Store a code point from the Unicode codespace.
     /// @param codePoint Integer in MIN_CODE_POINT through MAX_CODE_POINT.
@@ -237,6 +237,13 @@ public:
     int compareTo(const Character& other) const
     {
         return static_cast<int>(this->codePointValue) - static_cast<int>(other.codePointValue);
+    }
+
+    /// Hash this code point.
+    /// @return The code point as a hash.
+    size_t hash() const
+    {
+        return static_cast<size_t>(this->codePointValue);
     }
 };
 

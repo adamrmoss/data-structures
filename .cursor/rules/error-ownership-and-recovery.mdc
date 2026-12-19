@@ -9,6 +9,6 @@ alwaysApply: true
 - Do not ask the user to diagnose or explain an error caused by generated code
 - Do not add a postmortem unless the user asks for one
 - Keep the reply brief: acknowledge, fix, hand over the check, report
-- The agent does not run the compiler or the tests. The check is a command the user runs. See `shell-commands.mdc`
+- The agent does not run the compiler or the tests. The check is `./tests`, which the user runs. See `shell-commands.mdc`
 - When the user pastes a failure from generated code, fix that failure before discussing it
-- Say what was checked by inspection, and name the command that is still theirs to run
+- Say what was checked by inspection, and name `./tests` as the check that is still theirs to run

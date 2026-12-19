@@ -294,6 +294,12 @@ public:
         }
     };
 
+    /// Construct empty text.
+    String()
+        : String(static_cast<const Character*>(nullptr), static_cast<size_t>(0))
+    {
+    }
+
     /// Copy a C string of well-formed UTF-8 and store one Character per code point.
     /// @param text Null-terminated UTF-8 bytes to copy.
     String(const char* text)
@@ -496,6 +502,21 @@ public:
     int compareTo(const String& other) const
     {
         return strcmp(this->bytes, other.bytes);
+    }
+
+    /// Hash this text from its characters.
+    /// @return The hash of the stored code points.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Mix each code point into the running hash.
+        for (size_t index = 0; index < this->characterCount; index++)
+        {
+            hashed = hashed * 31 + static_cast<size_t>(this->characters[index].codePoint());
+        }
+
+        return hashed;
     }
 
     /// Report whether this text begins with prefix.

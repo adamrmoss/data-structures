@@ -65,11 +65,15 @@ if(BUILD_TESTING)
 
     add_executable(
         data-structures-tests
-        test/character-tests.cpp
-        test/string-tests.cpp
-        test/number-tests.cpp
-        test/linked-list-tests.cpp
         test/array-list-tests.cpp
+        test/binary-search-tree-tests.cpp
+        test/character-tests.cpp
+        test/hash-set-tests.cpp
+        test/hash-table-tests.cpp
+        test/linked-list-tests.cpp
+        test/number-tests.cpp
+        test/string-tests.cpp
+        test/tree-set-tests.cpp
     )
     target_link_libraries(data-structures-tests PRIVATE moss::data-structures GTest::gtest_main)
 

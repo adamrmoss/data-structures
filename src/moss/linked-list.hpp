@@ -87,6 +87,84 @@ private:
     }
 
 public:
+    /// A position in a LinkedList, used to walk elements.
+    class Iterator
+    {
+    private:
+        friend class LinkedList;
+
+        Node* position;
+
+        Iterator(Node* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        E& operator*() const
+        {
+            return this->position->value;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance to the next node.
+            this->position = this->position->next;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
+    /// A position in a const LinkedList, used to walk elements.
+    class ConstIterator
+    {
+    private:
+        friend class LinkedList;
+
+        const Node* position;
+
+        ConstIterator(const Node* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        const E& operator*() const
+        {
+            return this->position->value;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Advance to the next node.
+            this->position = this->position->next;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
     /// Construct an empty list.
     LinkedList()
         : head(nullptr),
@@ -309,6 +387,34 @@ public:
     size_t count() const override
     {
         return this->elementCount;
+    }
+
+    /// Return the position of the first element.
+    /// @return The start of the walk. Equal to end when the list is empty.
+    Iterator begin()
+    {
+        return Iterator(this->head);
+    }
+
+    /// Return the position past the last element.
+    /// @return The end of the walk.
+    Iterator end()
+    {
+        return Iterator(nullptr);
+    }
+
+    /// Return the position of the first element.
+    /// @return The start of the walk. Equal to end when the list is empty.
+    ConstIterator begin() const
+    {
+        return ConstIterator(this->head);
+    }
+
+    /// Return the position past the last element.
+    /// @return The end of the walk.
+    ConstIterator end() const
+    {
+        return ConstIterator(nullptr);
     }
 };
 

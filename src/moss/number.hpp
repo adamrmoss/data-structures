@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stddef.h>
+
 #include <moss/comparable.hpp>
 
 namespace moss
@@ -14,6 +16,12 @@ private:
     N numericValue;
 
 public:
+    /// Store zero.
+    Number()
+        : numericValue(0)
+    {
+    }
+
     /// Store a primitive number.
     /// @param value Primitive to box.
     Number(N value)
@@ -34,6 +42,13 @@ public:
     N compareTo(const Number<N>& other) const
     {
         return this->numericValue - other.numericValue;
+    }
+
+    /// Hash this number.
+    /// @return The stored primitive as a hash.
+    size_t hash() const
+    {
+        return static_cast<size_t>(this->numericValue);
     }
 };
 

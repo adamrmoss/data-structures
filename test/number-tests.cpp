@@ -1,6 +1,6 @@
-#include <moss/number.hpp>
-
 #include <gtest/gtest.h>
+
+#include <moss/number.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -9,6 +9,26 @@ class NumberTests : public Test
 {
 };
 
+TEST_F(NumberTests, DefaultStoresZero)
+{
+    Number<int> integer;
+    Number<double> fraction;
+
+    EXPECT_EQ(integer.value(), 0);
+    EXPECT_DOUBLE_EQ(fraction.value(), 0.0);
+}
+
+TEST_F(NumberTests, CopyInitializationStoresThePrimitive)
+{
+    Number<int> number = 7;
+    Number<int> copy = number;
+    Number<double> fraction = 1.5;
+
+    EXPECT_EQ(number.value(), 7);
+    EXPECT_EQ(copy.value(), 7);
+    EXPECT_DOUBLE_EQ(fraction.value(), 1.5);
+}
+
 TEST_F(NumberTests, ValueReturnsThePrimitive)
 {
     Number<int> number(7);
@@ -16,6 +36,16 @@ TEST_F(NumberTests, ValueReturnsThePrimitive)
 
     EXPECT_EQ(number.value(), 7);
     EXPECT_DOUBLE_EQ(fraction.value(), 1.5);
+}
+
+TEST_F(NumberTests, EqualNumbersShareAHash)
+{
+    Number<int> left(7);
+    Number<int> right(7);
+    Number<int> other(8);
+
+    EXPECT_EQ(left.hash(), right.hash());
+    EXPECT_NE(left.hash(), other.hash());
 }
 
 TEST_F(NumberTests, CompareToSubtracts)

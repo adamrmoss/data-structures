@@ -10,13 +10,9 @@ alwaysApply: true
 - Editing `CMakeLists.txt` and other project source is normal work. Running it is not
 - Do not start a configure, a build, a test binary, or an IDE task that runs those tools
 
-When a build or test is the right next step, hand the user the commands:
+When a build or test check is the next step, name `./tests`. Do not hand over `cmake`, `cmake --build`, or `ctest` recipes.
 
-```bash
-cmake -S /Volumes/Projects/data-structures -B /Volumes/Projects/data-structures/build -DCMAKE_CXX_STANDARD=20
-cmake --build /Volumes/Projects/data-structures/build
-ctest --test-dir /Volumes/Projects/data-structures/build --output-on-failure
-```
+If a check needs more than `./tests`, add a root script and name that script.
 
 After the user has created a target, help with the source, the wiring, and the docs.
 

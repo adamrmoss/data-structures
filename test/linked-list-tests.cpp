@@ -1,8 +1,6 @@
-#include <moss/linked-list.hpp>
-
 #include <gtest/gtest.h>
 
-#include <vector>
+#include <moss/linked-list.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -21,11 +19,12 @@ static void expectException(Operation operation, const char* message)
     }
 }
 
-static void expectElements(const List<int>& values, const std::vector<int>& expected)
+template <size_t Count>
+static void expectElements(const List<int>& values, const int (&expected)[Count])
 {
-    ASSERT_EQ(values.count(), expected.size());
+    ASSERT_EQ(values.count(), Count);
 
-    for (size_t index = 0; index < expected.size(); index++)
+    for (size_t index = 0; index < Count; index++)
     {
         EXPECT_EQ(values[index], expected[index]);
     }
@@ -41,7 +40,8 @@ TEST_F(LinkedListTests, OfPreservesOrder)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
 
-    expectElements(this->values, std::vector<int>{1, 2, 3});
+    int expected[] = {1, 2, 3};
+    expectElements(this->values, expected);
     EXPECT_FALSE(this->values.isEmpty());
 }
 
@@ -58,7 +58,8 @@ TEST_F(LinkedListTests, PushAppends)
     this->values.push(1);
     this->values.push(2);
 
-    expectElements(this->values, std::vector<int>{1, 2});
+    int expected[] = {1, 2};
+    expectElements(this->values, expected);
 }
 
 TEST_F(LinkedListTests, UnshiftPrepends)
@@ -66,7 +67,8 @@ TEST_F(LinkedListTests, UnshiftPrepends)
     this->values.unshift(1);
     this->values.unshift(0);
 
-    expectElements(this->values, std::vector<int>{0, 1});
+    int expected[] = {0, 1};
+    expectElements(this->values, expected);
 }
 
 TEST_F(LinkedListTests, InterleavesBothEnds)
@@ -75,7 +77,8 @@ TEST_F(LinkedListTests, InterleavesBothEnds)
     this->values.unshift(0);
     this->values.push(2);
 
-    expectElements(this->values, std::vector<int>{0, 1, 2});
+    int expected[] = {0, 1, 2};
+    expectElements(this->values, expected);
 }
 
 TEST_F(LinkedListTests, PopRemovesTheBack)
@@ -107,11 +110,13 @@ TEST_F(LinkedListTests, EditsFromBothEnds)
     list.unshift(0);
     list[0] = 8;
 
-    expectElements(list, std::vector<int>{8, 1, 2, 3, 4});
+    int edited[] = {8, 1, 2, 3, 4};
+    expectElements(list, edited);
     EXPECT_EQ(list[4], 4);
     EXPECT_EQ(list.pop(), 4);
     EXPECT_EQ(list.shift(), 8);
-    expectElements(list, std::vector<int>{1, 2, 3});
+    int remaining[] = {1, 2, 3};
+    expectElements(list, remaining);
 }
 
 TEST_F(LinkedListTests, SubscriptPastTheEndThrows)
@@ -162,7 +167,8 @@ TEST_F(LinkedListTests, CopyMatchesAndIsSeparate)
     this->values = LinkedList<int>::of(1, 2, 3);
     LinkedList<int> copy = this->values;
 
-    expectElements(copy, std::vector<int>{1, 2, 3});
+    int copied[] = {1, 2, 3};
+    expectElements(copy, copied);
 
     copy[0] = 9;
 
@@ -178,7 +184,8 @@ TEST_F(LinkedListTests, MoveLeavesTheSourceEmpty)
 
     EXPECT_TRUE(copy.isEmpty());
     EXPECT_EQ(copy.count(), 0);
-    expectElements(taken, std::vector<int>{1, 2, 3});
+    int takenExpected[] = {1, 2, 3};
+    expectElements(taken, takenExpected);
     expectException(
         [&]()
         {
@@ -195,8 +202,10 @@ TEST_F(LinkedListTests, AssignReplacesElements)
 
     other = this->values;
 
-    expectElements(other, std::vector<int>{1, 2, 3});
-    expectElements(this->values, std::vector<int>{1, 2, 3});
+    int assigned[] = {1, 2, 3};
+    expectElements(other, assigned);
+    int expected[] = {1, 2, 3};
+    expectElements(this->values, expected);
 }
 
 TEST_F(LinkedListTests, AssignToSelfKeepsElements)
@@ -205,7 +214,8 @@ TEST_F(LinkedListTests, AssignToSelfKeepsElements)
 
     this->values = this->values;
 
-    expectElements(this->values, std::vector<int>{1, 2, 3});
+    int expected[] = {1, 2, 3};
+    expectElements(this->values, expected);
 }
 
 TEST_F(LinkedListTests, MoveAssignLeavesTheSourceEmpty)
@@ -216,7 +226,8 @@ TEST_F(LinkedListTests, MoveAssignLeavesTheSourceEmpty)
     other = static_cast<LinkedList<int>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
-    expectElements(other, std::vector<int>{1, 2, 3});
+    int assigned[] = {1, 2, 3};
+    expectElements(other, assigned);
 }
 
 TEST_F(LinkedListTests, MoveAssignToSelfKeepsElements)
@@ -225,5 +236,68 @@ TEST_F(LinkedListTests, MoveAssignToSelfKeepsElements)
 
     this->values = static_cast<LinkedList<int>&&>(this->values);
 
-    expectElements(this->values, std::vector<int>{1, 2, 3});
+    int expected[] = {1, 2, 3};
+    expectElements(this->values, expected);
+}
+
+TEST_F(LinkedListTests, IteratorWalksEveryElement)
+{
+    this->values = LinkedList<int>::of(1, 2, 3);
+    LinkedList<int>::Iterator cursor = this->values.begin();
+
+    EXPECT_EQ(*cursor, 1);
+    ++cursor;
+    EXPECT_EQ(*cursor, 2);
+    ++cursor;
+    EXPECT_EQ(*cursor, 3);
+    ++cursor;
+    EXPECT_FALSE(cursor != this->values.end());
+}
+
+TEST_F(LinkedListTests, EmptyIteratorIsAtTheEnd)
+{
+    EXPECT_FALSE(this->values.begin() != this->values.end());
+}
+
+TEST_F(LinkedListTests, RangeForReadsEveryElement)
+{
+    this->values = LinkedList<int>::of(1, 2, 3);
+    int expected[] = {1, 2, 3};
+    size_t index = 0;
+
+    for (int value : this->values)
+    {
+        EXPECT_EQ(value, expected[index]);
+        index++;
+    }
+
+    EXPECT_EQ(index, this->values.count());
+}
+
+TEST_F(LinkedListTests, MutableIteratorWritesThrough)
+{
+    this->values = LinkedList<int>::of(1, 2, 3);
+
+    for (int& value : this->values)
+    {
+        value = value + 10;
+    }
+
+    int expected[] = {11, 12, 13};
+    expectElements(this->values, expected);
+}
+
+TEST_F(LinkedListTests, ConstIteratorWalksEveryElement)
+{
+    this->values = LinkedList<int>::of(1, 2, 3);
+    const LinkedList<int>& frozen = this->values;
+    LinkedList<int>::ConstIterator cursor = frozen.begin();
+
+    EXPECT_EQ(*cursor, 1);
+    ++cursor;
+    EXPECT_EQ(*cursor, 2);
+    ++cursor;
+    EXPECT_EQ(*cursor, 3);
+    ++cursor;
+    EXPECT_FALSE(cursor != frozen.end());
 }

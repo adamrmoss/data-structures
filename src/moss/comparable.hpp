@@ -1,9 +1,11 @@
 #pragma once
 
+#include <stddef.h>
+
 namespace moss
 {
 
-/// Ordered value. The subclass supplies `compareTo`, resolved while compiling.
+/// Ordered value. The subclass supplies `compareTo` and `hash`, resolved while compiling.
 /// @tparam C Concrete type being compared.
 template <typename C>
 class Comparable
@@ -68,6 +70,13 @@ public:
     bool operator>=(const C& other) const
     {
         return this->self()->compareTo(other) >= 0;
+    }
+
+    /// Return the hash of this value.
+    /// @return The hash supplied by the subclass.
+    size_t hash() const
+    {
+        return this->self()->hash();
     }
 };
 

@@ -19,13 +19,14 @@ If the user is questioning design, discussing alternatives, or has reverted work
 
 ## Do Not Rush Ahead
 
-- Do not add tests, CMake changes, docs, or a second structure "while you're here"
+- Tests for the feature being built are part of that feature
+- Do not add CMake changes, docs, or a second structure "while you're here"
 - Do not treat silence or a broad goal as approval to ship a complete library
 - A revert means no. Do not reintroduce the same change without a new agreement
 
 ## Commands and Tooling
 
-- Never run shell, `cmake`, `git`, `vcpkg`, or test commands. Propose them
+- Never run shell, `cmake`, `git`, `vcpkg`, or test commands. When a check is needed, name `./tests`
 - Never open or drive a browser. See `browser-windows.mdc`
 
 ## When the User Asks "Can we…?"

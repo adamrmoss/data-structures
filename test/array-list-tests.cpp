@@ -1,8 +1,6 @@
-#include <moss/array-list.hpp>
-
 #include <gtest/gtest.h>
 
-#include <vector>
+#include <moss/array-list.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -21,11 +19,12 @@ static void expectException(Operation operation, const char* message)
     }
 }
 
-static void expectElements(const List<int>& values, const std::vector<int>& expected)
+template <size_t Count>
+static void expectElements(const List<int>& values, const int (&expected)[Count])
 {
-    ASSERT_EQ(values.count(), expected.size());
+    ASSERT_EQ(values.count(), Count);
 
-    for (size_t index = 0; index < expected.size(); index++)
+    for (size_t index = 0; index < Count; index++)
     {
         EXPECT_EQ(values[index], expected[index]);
     }
@@ -41,7 +40,8 @@ TEST_F(ArrayListTests, OfPreservesOrder)
 {
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
 
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4, 5});
+    int expected[] = {1, 2, 3, 4, 5};
+    expectElements(this->values, expected);
     EXPECT_FALSE(this->values.isEmpty());
 }
 
@@ -58,7 +58,8 @@ TEST_F(ArrayListTests, PushAppends)
     this->values.push(1);
     this->values.push(2);
 
-    expectElements(this->values, std::vector<int>{1, 2});
+    int expected[] = {1, 2};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, UnshiftPrepends)
@@ -66,7 +67,8 @@ TEST_F(ArrayListTests, UnshiftPrepends)
     this->values.unshift(1);
     this->values.unshift(0);
 
-    expectElements(this->values, std::vector<int>{0, 1});
+    int expected[] = {0, 1};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, InterleavesBothEnds)
@@ -75,7 +77,8 @@ TEST_F(ArrayListTests, InterleavesBothEnds)
     this->values.unshift(0);
     this->values.push(2);
 
-    expectElements(this->values, std::vector<int>{0, 1, 2});
+    int expected[] = {0, 1, 2};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, PopRemovesTheBack)
@@ -83,7 +86,8 @@ TEST_F(ArrayListTests, PopRemovesTheBack)
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
 
     EXPECT_EQ(this->values.pop(), 5);
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4});
+    int expected[] = {1, 2, 3, 4};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, ShiftSlidesTheRestForward)
@@ -91,7 +95,8 @@ TEST_F(ArrayListTests, ShiftSlidesTheRestForward)
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
 
     EXPECT_EQ(this->values.shift(), 1);
-    expectElements(this->values, std::vector<int>{2, 3, 4, 5});
+    int expected[] = {2, 3, 4, 5};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, PopAndShiftEmptyOneElement)
@@ -114,10 +119,12 @@ TEST_F(ArrayListTests, EditsFromBothEnds)
     list.unshift(0);
     list[0] = 8;
 
-    expectElements(list, std::vector<int>{8, 1, 2, 3, 4, 5, 6});
+    int edited[] = {8, 1, 2, 3, 4, 5, 6};
+    expectElements(list, edited);
     EXPECT_EQ(list.pop(), 6);
     EXPECT_EQ(list.shift(), 8);
-    expectElements(list, std::vector<int>{1, 2, 3, 4, 5});
+    int remaining[] = {1, 2, 3, 4, 5};
+    expectElements(list, remaining);
 }
 
 TEST_F(ArrayListTests, PushPastTheInitialSlotsKeepsEveryElement)
@@ -143,7 +150,8 @@ TEST_F(ArrayListTests, UnshiftOnAFullBufferKeepsEveryElement)
     this->values.push(4);
     this->values.unshift(0);
 
-    expectElements(this->values, std::vector<int>{0, 1, 2, 3, 4});
+    int expected[] = {0, 1, 2, 3, 4};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, SubscriptPastTheEndThrows)
@@ -194,13 +202,16 @@ TEST_F(ArrayListTests, CopyMatchesAndIsSeparate)
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
     ArrayList<int> copy = this->values;
 
-    expectElements(copy, std::vector<int>{1, 2, 3, 4, 5});
+    int copied[] = {1, 2, 3, 4, 5};
+    expectElements(copy, copied);
 
     copy[0] = 9;
     copy.push(6);
 
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4, 5});
-    expectElements(copy, std::vector<int>{9, 2, 3, 4, 5, 6});
+    int expected[] = {1, 2, 3, 4, 5};
+    expectElements(this->values, expected);
+    int changed[] = {9, 2, 3, 4, 5, 6};
+    expectElements(copy, changed);
 }
 
 TEST_F(ArrayListTests, MoveLeavesTheSourceEmpty)
@@ -211,7 +222,8 @@ TEST_F(ArrayListTests, MoveLeavesTheSourceEmpty)
 
     EXPECT_TRUE(copy.isEmpty());
     EXPECT_EQ(copy.count(), 0);
-    expectElements(taken, std::vector<int>{1, 2, 3, 4, 5});
+    int takenExpected[] = {1, 2, 3, 4, 5};
+    expectElements(taken, takenExpected);
     expectException(
         [&]()
         {
@@ -228,12 +240,15 @@ TEST_F(ArrayListTests, AssignReplacesElements)
 
     other = this->values;
 
-    expectElements(other, std::vector<int>{1, 2, 3, 4, 5});
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4, 5});
+    int assigned[] = {1, 2, 3, 4, 5};
+    expectElements(other, assigned);
+    int expected[] = {1, 2, 3, 4, 5};
+    expectElements(this->values, expected);
 
     this->values = ArrayList<int>::of(4);
 
-    expectElements(this->values, std::vector<int>{4});
+    int replaced[] = {4};
+    expectElements(this->values, replaced);
 }
 
 TEST_F(ArrayListTests, AssignToSelfKeepsElements)
@@ -242,7 +257,8 @@ TEST_F(ArrayListTests, AssignToSelfKeepsElements)
 
     this->values = this->values;
 
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4, 5});
+    int expected[] = {1, 2, 3, 4, 5};
+    expectElements(this->values, expected);
 }
 
 TEST_F(ArrayListTests, MoveAssignLeavesTheSourceEmpty)
@@ -253,7 +269,8 @@ TEST_F(ArrayListTests, MoveAssignLeavesTheSourceEmpty)
     other = static_cast<ArrayList<int>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
-    expectElements(other, std::vector<int>{1, 2, 3, 4, 5});
+    int assigned[] = {1, 2, 3, 4, 5};
+    expectElements(other, assigned);
 }
 
 TEST_F(ArrayListTests, MoveAssignToSelfKeepsElements)
@@ -262,5 +279,68 @@ TEST_F(ArrayListTests, MoveAssignToSelfKeepsElements)
 
     this->values = static_cast<ArrayList<int>&&>(this->values);
 
-    expectElements(this->values, std::vector<int>{1, 2, 3, 4, 5});
+    int expected[] = {1, 2, 3, 4, 5};
+    expectElements(this->values, expected);
+}
+
+TEST_F(ArrayListTests, IteratorWalksEveryElement)
+{
+    this->values = ArrayList<int>::of(1, 2, 3);
+    ArrayList<int>::Iterator cursor = this->values.begin();
+
+    EXPECT_EQ(*cursor, 1);
+    ++cursor;
+    EXPECT_EQ(*cursor, 2);
+    ++cursor;
+    EXPECT_EQ(*cursor, 3);
+    ++cursor;
+    EXPECT_FALSE(cursor != this->values.end());
+}
+
+TEST_F(ArrayListTests, EmptyIteratorIsAtTheEnd)
+{
+    EXPECT_FALSE(this->values.begin() != this->values.end());
+}
+
+TEST_F(ArrayListTests, RangeForReadsEveryElement)
+{
+    this->values = ArrayList<int>::of(1, 2, 3);
+    int expected[] = {1, 2, 3};
+    size_t index = 0;
+
+    for (int value : this->values)
+    {
+        EXPECT_EQ(value, expected[index]);
+        index++;
+    }
+
+    EXPECT_EQ(index, this->values.count());
+}
+
+TEST_F(ArrayListTests, MutableIteratorWritesThrough)
+{
+    this->values = ArrayList<int>::of(1, 2, 3);
+
+    for (int& value : this->values)
+    {
+        value = value + 10;
+    }
+
+    int expected[] = {11, 12, 13};
+    expectElements(this->values, expected);
+}
+
+TEST_F(ArrayListTests, ConstIteratorWalksEveryElement)
+{
+    this->values = ArrayList<int>::of(1, 2, 3);
+    const ArrayList<int>& frozen = this->values;
+    ArrayList<int>::ConstIterator cursor = frozen.begin();
+
+    EXPECT_EQ(*cursor, 1);
+    ++cursor;
+    EXPECT_EQ(*cursor, 2);
+    ++cursor;
+    EXPECT_EQ(*cursor, 3);
+    ++cursor;
+    EXPECT_FALSE(cursor != frozen.end());
 }

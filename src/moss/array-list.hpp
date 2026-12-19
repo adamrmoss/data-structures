@@ -3,8 +3,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <new>
-
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
 
@@ -96,6 +94,84 @@ private:
     }
 
 public:
+    /// A position in an ArrayList, used to walk elements.
+    class Iterator
+    {
+    private:
+        friend class ArrayList;
+
+        E* position;
+
+        Iterator(E* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        E& operator*() const
+        {
+            return *this->position;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance to the next stored element.
+            this->position++;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
+    /// A position in a const ArrayList, used to walk elements.
+    class ConstIterator
+    {
+    private:
+        friend class ArrayList;
+
+        const E* position;
+
+        ConstIterator(const E* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        const E& operator*() const
+        {
+            return *this->position;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Advance to the next stored element.
+            this->position++;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
     /// Construct an empty list.
     ArrayList()
         : slots(nullptr),
@@ -326,6 +402,58 @@ public:
     size_t count() const override
     {
         return this->elementCount;
+    }
+
+    /// Return the position of the first element.
+    /// @return The start of the walk. Equal to end when the list is empty.
+    Iterator begin()
+    {
+        // Return a null position when the list is empty.
+        if (this->elementCount == 0)
+        {
+            return Iterator(nullptr);
+        }
+
+        return Iterator(this->elementAt(0));
+    }
+
+    /// Return the position past the last element.
+    /// @return The end of the walk.
+    Iterator end()
+    {
+        // Return a null position when the list is empty.
+        if (this->elementCount == 0)
+        {
+            return Iterator(nullptr);
+        }
+
+        return Iterator(this->elementAt(0) + this->elementCount);
+    }
+
+    /// Return the position of the first element.
+    /// @return The start of the walk. Equal to end when the list is empty.
+    ConstIterator begin() const
+    {
+        // Return a null position when the list is empty.
+        if (this->elementCount == 0)
+        {
+            return ConstIterator(nullptr);
+        }
+
+        return ConstIterator(this->elementAt(0));
+    }
+
+    /// Return the position past the last element.
+    /// @return The end of the walk.
+    ConstIterator end() const
+    {
+        // Return a null position when the list is empty.
+        if (this->elementCount == 0)
+        {
+            return ConstIterator(nullptr);
+        }
+
+        return ConstIterator(this->elementAt(0) + this->elementCount);
     }
 };
 
