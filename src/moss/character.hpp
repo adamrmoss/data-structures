@@ -19,12 +19,22 @@ struct EncodedCharacter
     size_t length;
 };
 
+class String;
+
 /// One Unicode code point, from U+0000 through U+10FFFF, including surrogates.
 /// `decode` reads one code point from UTF-8 bytes, and `encode` writes that code point as UTF-8 bytes.
 class Character : public Comparable<Character>
 {
 private:
+    friend class String;
+
     char32_t codePointValue;
+
+    // Slot for `new Character[count]`. String assigns a code point into every element.
+    Character()
+        : codePointValue(0)
+    {
+    }
 
     static bool readContinuation(const char* text, size_t offset, unsigned char* byte)
     {
@@ -73,6 +83,21 @@ public:
     char32_t codePoint() const
     {
         return this->codePointValue;
+    }
+
+    /// Report whether this code point is ASCII whitespace.
+    /// @return True for space, tab, line feed, vertical tab, form feed, and carriage return.
+    bool isAsciiWhitespace() const
+    {
+        // ASCII whitespace is space, tab, and the four vertical controls.
+        char32_t codePoint = this->codePointValue;
+
+        return codePoint == ' '
+            || codePoint == '\t'
+            || codePoint == '\n'
+            || codePoint == '\v'
+            || codePoint == '\f'
+            || codePoint == '\r';
     }
 
     /// Read one code point from UTF-8 text.

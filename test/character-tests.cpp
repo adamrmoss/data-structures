@@ -192,3 +192,23 @@ TEST_F(CharacterTests, OrdersByCodePoint)
     EXPECT_EQ(low, Character('A'));
     EXPECT_NE(low, high);
 }
+
+TEST_F(CharacterTests, RecognizesAsciiWhitespace)
+{
+    char32_t whitespace[] = {' ', '\t', '\n', '\v', '\f', '\r'};
+
+    for (char32_t codePoint : whitespace)
+    {
+        EXPECT_TRUE(Character(codePoint).isAsciiWhitespace());
+    }
+}
+
+TEST_F(CharacterTests, RejectsOtherCodePointsAsWhitespace)
+{
+    char32_t others[] = {0x00, 'A', '0', 0x00A0, 0x1680, 0x2028, 0x3000, 0x1F600};
+
+    for (char32_t codePoint : others)
+    {
+        EXPECT_FALSE(Character(codePoint).isAsciiWhitespace());
+    }
+}
