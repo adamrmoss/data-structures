@@ -310,20 +310,9 @@ public:
           elementCount(0)
     {
         // Insert a copy of every entry.
-        if (other.buckets == nullptr)
+        for (const Pair<K, V>& entry : other)
         {
-            return;
-        }
-
-        for (size_t index = 0; index < other.bucketCount; index++)
-        {
-            const Node* current = other.buckets[index];
-
-            while (current != nullptr)
-            {
-                (*this)[current->entry.key] = current->entry.value;
-                current = current->next;
-            }
+            (*this)[entry.key] = entry.value;
         }
     }
 
@@ -472,21 +461,10 @@ public:
     {
         ArrayList<Pair<K, V>> entries;
 
-        // Copy every live entry, bucket by bucket.
-        if (this->buckets == nullptr)
+        // Copy every live entry.
+        for (const Pair<K, V>& entry : *this)
         {
-            return entries;
-        }
-
-        for (size_t index = 0; index < this->bucketCount; index++)
-        {
-            const Node* current = this->buckets[index];
-
-            while (current != nullptr)
-            {
-                entries.push(current->entry);
-                current = current->next;
-            }
+            entries.push(entry);
         }
 
         return entries;
