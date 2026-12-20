@@ -124,7 +124,7 @@ Configure the consumer with the vcpkg toolchain, then build.
 
 ### Release
 
-The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.0.2` uses tag `v1.0.2`.
+The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.1.0` uses tag `v1.1.0`.
 
 1. Set the version in `CMakeLists.txt` and `ports/moss-data-structures/vcpkg.json`.
 2. Commit that tree, tag `v` plus the version, and push the branch and the tag.
