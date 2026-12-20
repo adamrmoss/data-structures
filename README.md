@@ -1,6 +1,6 @@
 # data-structures
 
-Header-only C++20 data structures library. Public types live in namespace `moss`. A consumer includes a header and instantiates the templates. There is no binary to link.
+Header-only C++20 data structures library. Public types live in namespace `moss`. A consumer includes a header and instantiates the templates.
 
 Homepage: [https://github.com/adamrmoss/data-structures](https://github.com/adamrmoss/data-structures)
 
@@ -59,107 +59,76 @@ HashTable<String, Number<int>> ages;
 ages[String("Ada")] = Number<int>(36);
 ```
 
-This checkout lives at `/Volumes/Projects/data-structures`. From that tree, a local build adds `-I /Volumes/Projects/data-structures/src` and includes `<moss/...>`.
+A local build of this repository adds `-I` for `src` and includes `<moss/...>`.
 
-## Command-line dependencies
+## Use the library
 
-Using the installed headers:
+A consumer needs a C++20 compiler. A CMake consumer also needs CMake 3.20 or later.
 
-- A C++20 compiler
-- CMake 3.20 or later, when the consumer project uses `find_package`
-
-Installing from this Git registry:
-
-- `vcpkg`
-- `git`
-- A C++20 compiler
-- CMake 3.20 or later
-
-Running `./tests` from `/Volumes/Projects/data-structures`:
-
-- POSIX `sh`
-- `git`
-- `vcpkg` on `PATH`
-- `g++` with C++20
-- `pkg-config`
-- `find`
-- GoogleTest, which `./tests` installs through vcpkg
-
-When `VCPKG_ROOT` is unset, `./tests` clones the public vcpkg registry into `./out/vcpkg`.
-
-Running `./registry` after tag `v1.0.0` is on GitHub:
-
-- POSIX `sh`
-- `git`
-- `curl`
-- `shasum`
-- `awk`
-- `vcpkg` on `PATH`
-
-When `VCPKG_ROOT` is unset, `./registry` uses `./out/vcpkg`, the same clone `./tests` creates.
-
-## Install with vcpkg
-
-This repository is the Git registry for port `moss-data-structures`. In the consumer project, add `vcpkg.json`:
-
-```json
-{
-    "dependencies": [
-        "moss-data-structures"
-    ]
-}
-```
-
-Add `vcpkg-configuration.json`. Replace `BASELINE` with the registry commit that contains the versions database for the release you want:
-
-```json
-{
-    "default-registry": {
-        "kind": "git",
-        "repository": "https://github.com/microsoft/vcpkg",
-        "baseline": "BASELINE"
-    },
-    "registries": [
-        {
-            "kind": "git",
-            "repository": "https://github.com/adamrmoss/data-structures",
-            "baseline": "BASELINE",
-            "packages": [
-                "moss-data-structures"
-            ]
-        }
-    ]
-}
-```
-
-Put a [microsoft/vcpkg](https://github.com/microsoft/vcpkg) commit in `default-registry.baseline`. Put a commit from this repository in the moss-data-structures registry `baseline`.
-
-Then configure the consumer with the vcpkg toolchain and:
+Install port `moss-data-structures` from this Git registry, then:
 
 ```cmake
 find_package(moss-data-structures CONFIG REQUIRED)
 target_link_libraries(app PRIVATE moss::data-structures)
 ```
 
-`moss::data-structures` carries the include path and C++20. Link that target, then `#include <moss/linked-list.hpp>`.
+`moss::data-structures` carries the include path and C++20. Link that target, then include the headers the program uses.
 
-## Tests
+### vcpkg
 
-From `/Volumes/Projects/data-structures`:
+This repository is the Git registry for port `moss-data-structures`. A consumer needs `vcpkg`, `git`, a C++20 compiler, and CMake 3.20 or later.
+
+In the consumer project, add `vcpkg.json`:
+
+```json
+{
+  "dependencies": [
+    "moss-data-structures"
+  ]
+}
+```
+
+Add `vcpkg-configuration.json`. Set `default-registry.baseline` to a commit from [microsoft/vcpkg](https://github.com/microsoft/vcpkg). Set the moss-data-structures registry `baseline` to a commit from this repository that contains the versions database for the release you want:
+
+```json
+{
+  "default-registry": {
+    "kind": "git",
+    "repository": "https://github.com/microsoft/vcpkg",
+    "baseline": "VCPKG_BASELINE"
+  },
+  "registries": [
+    {
+      "kind": "git",
+      "repository": "https://github.com/adamrmoss/data-structures",
+      "baseline": "MOSS_BASELINE",
+      "packages": [
+        "moss-data-structures"
+      ]
+    }
+  ]
+}
+```
+
+Configure the consumer with the vcpkg toolchain, then build.
+
+## Maintain the library
+
+### Tests
+
+`./tests` needs POSIX `sh`, `git`, a C++20 compiler, `pkg-config`, and `find`. It clones and bootstraps vcpkg under `./out/vcpkg` when needed, installs GoogleTest, compiles the suites into `./out/tests`, and runs them. Tests are not installed with the library.
 
 ```bash
 ./tests
 ```
 
-That script compiles the GoogleTest suites into `./out/tests` and runs them. Tests are not installed with the library.
+### Release
 
-## Release
+The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.0.2` uses tag `v1.0.2`.
 
-Version `1.0.0` is the CMake project version and the vcpkg port version. The matching Git tag is `v1.0.0`.
+1. Set the version in `CMakeLists.txt` and `ports/moss-data-structures/vcpkg.json`.
+2. Commit that tree, tag `v` plus the version, and push the branch and the tag.
+3. Run `./registry`. It reads the port version and hashes that tag. If it rewrites the SHA512, commit `ports/moss-data-structures/portfile.cmake` and run `./registry` again.
+4. Commit `versions/` and push. The registry baseline is the commit that contains those files.
 
-1. Commit the `1.0.0` tree.
-2. Tag `v1.0.0` and push the tag to `origin`.
-3. Run `./registry` from `/Volumes/Projects/data-structures`. The first run writes the archive SHA512 into `ports/moss-data-structures/portfile.cmake`.
-4. Commit that portfile.
-5. Run `./registry` again. That run updates `versions/`.
-6. Commit `versions/`. The registry baseline is that commit.
+`./registry` needs POSIX `sh`, `git`, `curl`, `shasum`, and `awk`. It uses the same vcpkg tree as `./tests`.

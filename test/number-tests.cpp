@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+
 #include <gtest/gtest.h>
 
 #include <moss/number.hpp>
@@ -48,24 +51,37 @@ TEST_F(NumberTests, EqualNumbersShareAHash)
     EXPECT_NE(left.hash(), other.hash());
 }
 
-TEST_F(NumberTests, CompareToSubtracts)
+TEST_F(NumberTests, CompareToOrdersIntegers)
 {
     Number<int> low(1);
     Number<int> high(4);
 
-    EXPECT_EQ(low.compareTo(high), -3);
-    EXPECT_EQ(high.compareTo(low), 3);
+    EXPECT_EQ(low.compareTo(high), -1);
+    EXPECT_EQ(high.compareTo(low), 1);
     EXPECT_EQ(low.compareTo(low), 0);
 }
 
-TEST_F(NumberTests, CompareToSubtractsDoubles)
+TEST_F(NumberTests, CompareToOrdersDoubles)
 {
     Number<double> low(1.25);
     Number<double> high(1.5);
 
-    EXPECT_DOUBLE_EQ(low.compareTo(high), -0.25);
-    EXPECT_DOUBLE_EQ(high.compareTo(low), 0.25);
-    EXPECT_DOUBLE_EQ(low.compareTo(low), 0.0);
+    EXPECT_EQ(low.compareTo(high), -1);
+    EXPECT_EQ(high.compareTo(low), 1);
+    EXPECT_EQ(low.compareTo(low), 0);
+}
+
+TEST_F(NumberTests, CompareToOrdersSizeT)
+{
+    Number<size_t> low(0);
+    Number<size_t> high(1);
+    Number<size_t> large(SIZE_MAX);
+
+    EXPECT_EQ(low.compareTo(high), -1);
+    EXPECT_EQ(high.compareTo(low), 1);
+    EXPECT_EQ(low.compareTo(low), 0);
+    EXPECT_EQ(low.compareTo(large), -1);
+    EXPECT_EQ(large.compareTo(low), 1);
 }
 
 TEST_F(NumberTests, OrdersByValue)
@@ -74,6 +90,8 @@ TEST_F(NumberTests, OrdersByValue)
     Number<int> high(4);
     Number<double> justUnder(1.1);
     Number<double> justOver(1.2);
+    Number<size_t> zero(0);
+    Number<size_t> one(1);
 
     EXPECT_LT(low, high);
     EXPECT_GT(high, low);
@@ -86,4 +104,7 @@ TEST_F(NumberTests, OrdersByValue)
     EXPECT_LT(justUnder, justOver);
     EXPECT_NE(justUnder, justOver);
     EXPECT_EQ(Number<double>(1.5), Number<double>(1.5));
+    EXPECT_LT(zero, one);
+    EXPECT_GT(one, zero);
+    EXPECT_EQ(zero, Number<size_t>(0));
 }

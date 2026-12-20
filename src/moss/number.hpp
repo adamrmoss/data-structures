@@ -38,10 +38,23 @@ public:
 
     /// Order this number against other by numeric value.
     /// @param other Number to compare.
-    /// @return This value minus other. Negative when this value is lower, zero when equal, positive when higher.
-    N compareTo(const Number<N>& other) const
+    /// @return -1 when this value is lower, 0 when equal, 1 when higher.
+    int compareTo(const Number<N>& other) const
     {
-        return this->numericValue - other.numericValue;
+        // Report a lower value.
+        if (this->numericValue < other.numericValue)
+        {
+            return -1;
+        }
+
+        // Report a higher value.
+        if (this->numericValue > other.numericValue)
+        {
+            return 1;
+        }
+
+        // Equal values share an order of zero.
+        return 0;
     }
 
     /// Hash this number.
