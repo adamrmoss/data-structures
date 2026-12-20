@@ -79,13 +79,12 @@ Running `./tests` from `/Volumes/Projects/data-structures`:
 
 - POSIX `sh`
 - `git`
-- `vcpkg` on `PATH`
 - `g++` with C++20
 - `pkg-config`
 - `find`
 - GoogleTest, which `./tests` installs through vcpkg
 
-When `VCPKG_ROOT` is unset, `./tests` clones the public vcpkg registry into `./out/vcpkg`.
+When `VCPKG_ROOT` is unset, `./tests` clones the public vcpkg registry into `./out/vcpkg`. When that tree has no `vcpkg` binary, `./tests` runs `bootstrap-vcpkg.sh` there and invokes `./out/vcpkg/vcpkg`.
 
 Running `./registry` after tag `v1.0.0` is on GitHub:
 
@@ -94,9 +93,8 @@ Running `./registry` after tag `v1.0.0` is on GitHub:
 - `curl`
 - `shasum`
 - `awk`
-- `vcpkg` on `PATH`
 
-When `VCPKG_ROOT` is unset, `./registry` uses `./out/vcpkg`, the same clone `./tests` creates.
+When `VCPKG_ROOT` is unset, `./registry` uses `./out/vcpkg`, the same clone `./tests` creates, and bootstraps that tree when the `vcpkg` binary is missing.
 
 ## Install with vcpkg
 
