@@ -1,0 +1,62 @@
+---
+description: Public contract comments and step-by-step comments in method bodies
+alwaysApply: true
+---
+
+# Documentation Standards
+
+Documentation has two layers. Both are required where they apply. They answer different questions and do not replace each other.
+
+| Layer | Question it answers | Where |
+|-------|---------------------|--------|
+| Public contract | What does this method do? What goes in and out? | A `///` Doxygen comment on the public type, method, or field |
+| Algorithm | How does this implementation work, step by step? | A `//` comment before each logical block in the body |
+
+When the user asks to document code, they mean both unless they specify otherwise.
+
+The Doxygen tags are the C++ form of the C# contract comments: the first sentence is the summary, `@param` is each parameter, `@return` is the result.
+
+## Public contract
+
+- A `///` summary on every public type, public method, and public field
+- `@param name` for each parameter
+- `@return` when the method returns a value
+- Keep the summary to one or two action-oriented sentences
+- A trivial accessor can be the contract line alone
+- Put the contract comment on the function definition. A prototype stays bare. Doxygen warns when the same function is documented in both places and keeps only one of the comments
+
+## Algorithm comments
+
+- Put a `//` comment on its own line before each logical block in a method body
+- Cover each distinct step: validation, branching, a loop, ownership, and the result
+- Start with a verb ("Walk until the value appears", "Reject an empty range")
+- Apply to public and private methods when the body is more than one trivial line
+- Comments sit on their own line. Do not attach them to the end of a statement
+- Skip the body comment only for a true one-liner (`return this->count;`)
+
+## What good looks like
+
+```cpp
+/// Return the index of value, or -1 when it is absent.
+/// @param value Value to find.
+/// @return The index, or -1.
+int indexOf(const E& value) const
+{
+    // Walk until the value appears.
+    int index = 0;
+    Node* current = this->head;
+
+    while (current != nullptr)
+    {
+        if (current->value == value)
+        {
+            return index;
+        }
+
+        current = current->next;
+        index++;
+    }
+
+    return -1;
+}
+```

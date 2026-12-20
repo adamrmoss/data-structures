@@ -1,0 +1,35 @@
+---
+description: Classic object-oriented design for moss types
+alwaysApply: true
+---
+
+# Classic OO
+
+Favor classic object-oriented design. Inheritance is welcome when it states a real is-a relationship.
+
+## Naming
+
+- A type name says what the type is (`LinkedList`, `List`), not which pattern it uses
+- Pattern vocabulary belongs in design discussion and comments
+- An abstract base has a plain name. `List` is the interface. `LinkedList` is the implementation. There is no `I` prefix
+- A nested `Node` is fine when it exists only as part of the enclosing structure
+
+## Inheritance
+
+- A base owns the workflow. A subclass supplies the step that changes
+- Use composition when there is no is-a relationship
+- A polymorphic base declares a virtual destructor
+
+## Static
+
+- A `static` function is acceptable when the operation has no instance identity
+- Name the enclosing type for the domain concept. `Helper`, `Util`, and `Extensions` are not domain concepts
+
+## Shape
+
+| Idea | Shape in this library |
+|------|------------------------|
+| Interface | Abstract `List`, concrete `LinkedList` |
+| Ordering | `Comparable<Character>` calls `compareTo` while compiling. No virtual function |
+| Template method | Base owns the algorithm; the subclass fills in a step |
+| Policy | A small type named for the policy, overridden or passed in |

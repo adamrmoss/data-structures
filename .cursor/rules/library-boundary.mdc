@@ -1,0 +1,23 @@
+---
+description: C library substrate, new and delete, moss replaces the C++ standard library
+alwaysApply: true
+---
+
+# Library Boundary
+
+`moss` replaces the C++ standard library facilities it provides. Code under `src/moss/` implements that behavior itself.
+
+## Substrate
+
+- The C standard library is available. Include the C headers (`stddef.h`, `stdint.h`, `string.h`, and the others) and call the C names (`size_t`, `memcpy`)
+- `memcpy`, `memset`, and `memcmp` are byte primitives
+- Allocation is `new` and `delete`. `malloc`, `calloc`, `realloc`, `aligned_alloc`, and `free` are banned
+- A type that owns memory releases it in its destructor, and it defines or deletes copy and move
+
+## What moss provides
+
+A `moss` container, algorithm, string, iterator, or stream does not call a standard facility that already implements that behavior. That includes the C++ standard library's containers, algorithms, strings, streams, smart pointers, and vocabulary types (`optional`, `variant`, `tuple`, `pair`, `function`), and the C routines that are the same library (`qsort`, `bsearch`, `strlen`, `strcpy`, and the rest of the null-terminated string API).
+
+## Tests
+
+`test/` may use GoogleTest. Test code may not use the C++ standard library. Test code is not installed. See `testing.mdc`.

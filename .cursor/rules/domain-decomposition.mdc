@@ -1,0 +1,12 @@
+---
+description: Name types for the domain; avoid Helper and Extensions
+alwaysApply: true
+---
+
+# Domain Decomposition
+
+`Helper`, `Util`, and `Extensions` are a sign that a responsibility has no home.
+
+- Put the behavior on the structure that owns it, or on a base type that owns the workflow
+- A `static` operation still lives on a type named for the domain concept
+- See `classic-oo.mdc`

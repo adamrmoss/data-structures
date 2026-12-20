@@ -1,0 +1,52 @@
+---
+description: Core project guidelines — answering, paths, layout, and where the other rules live
+alwaysApply: true
+---
+
+# General Guidelines
+
+- Always answer questions directly first
+- Use the real path `/Volumes/Projects/data-structures` in docs, scripts, and examples
+- Never make code changes without an explicit request
+- C++ layout and naming live in `cpp-standards.mdc`
+- Documentation lives in `documentation-standards.mdc`
+- The standard-library line lives in `library-boundary.mdc`
+
+## Layout
+
+Header-only library. Public headers live in `src/moss/`. Tests live in `test/`. A consumer includes a header and builds their own instantiation. There is no binary to link.
+
+```cpp
+#include <moss/linked-list.hpp>
+
+using namespace moss;
+
+LinkedList<int> values;
+values.add(1);
+```
+
+| Path | Role |
+|------|------|
+| `src/moss/` | Public headers, one aggregate root per file. Installed as `include/moss/`. |
+| `test/` | GoogleTest target. Not installed. |
+
+The CMake target is an interface library: it carries the include path and C++20. The install rule maps `src/moss/` onto `include/moss/`. `src/moss/` contains headers only.
+
+## Editor
+
+- One repo-root `.editorconfig`. Do not add a second copy under a subdirectory
+- 4-space indentation, UTF-8, final newline, trim trailing whitespace
+- Opening braces on their own line (Allman)
+- `.clang-format` is the formatter. Workspace settings turn format-on-save on for C++
+
+## Related Rules
+
+- `classic-oo.mdc` — inheritance, plain type names
+- `collaborative-workflow.mdc` — design before code
+- `cpp-standards.mdc` — casing, braces, `this->`, `auto`
+- `documentation-standards.mdc` — contract comments and method-body comments
+- `domain-decomposition.mdc` — no `Helper`, `Util`, or `Extensions`
+- `library-boundary.mdc` — C substrate, `new` / `delete`
+- `one-aggregate-per-file.mdc` — kebab-case file per aggregate root
+- `shell-commands.mdc` — name `./tests` for a check; do not run commands
+- `testing.mdc` — GoogleTest

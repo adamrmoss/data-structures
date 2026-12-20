@@ -1,0 +1,15 @@
+---
+description: One aggregate root per header, kebab-case file name
+alwaysApply: true
+---
+
+# One Aggregate Per File
+
+The file is named for the aggregate root. Types that exist only as part of that aggregate live in the same header.
+
+- One aggregate root per header under `src/moss/`
+- The file name is the kebab-case form of the root: `Character` → `character.hpp`, `LinkedList` → `linked-list.hpp`
+- A test file is named for the aggregate it tests: `LinkedListTests` → `test/linked-list-tests.cpp`
+- A value that has no identity outside the root stays in that header (`EncodedCharacter` with `Character`, `Node` inside `LinkedList`)
+- A type with its own identity gets its own file (`Exception`)
+- Do not add a `.cpp` beside a template header. The header holds the definition

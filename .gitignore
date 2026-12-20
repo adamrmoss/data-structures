@@ -6,6 +6,7 @@
 *.lo
 *.o
 *.obj
+/out
 
 # Precompiled Headers
 *.gch
@@ -66,3 +67,6 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# OS files
+.DS_Store

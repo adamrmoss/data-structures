@@ -1,0 +1,135 @@
+---
+description: C++ layout, casing, braces, and member access
+alwaysApply: true
+---
+
+# C++ Standards
+
+C++20. Namespace `moss`. Types are templates, in the same role as Java generics.
+
+## Casing
+
+- Types: `PascalCase` (`LinkedList`)
+- Methods and fields: `camelCase` (`add`, `count`)
+- Constants and enum members: `UPPER_SNAKE`
+- A compile-time constant is `constexpr`
+
+```cpp
+enum class Direction
+{
+    FORWARD,
+    BACKWARD
+};
+```
+
+## Files and types
+
+- `#pragma once` is the first line of a header
+- Includes sit in optional paragraphs, separated by a blank line: C standard library, then third-party frameworks, then `moss/*`
+- Keep each include paragraph sorted
+- What the library may call lives in `library-boundary.mdc`
+- One aggregate root per file lives in `one-aggregate-per-file.mdc`
+
+## Namespaces
+
+- A `.cpp` file imports each namespace it uses with `using namespace` after the includes, then uses the short names
+- Import the whole namespace. A single-name import (`using moss::Character`) is the form to avoid
+- Choose names so those namespaces do not collide. When one name still collides, qualify that name
+- A header declares its types inside `namespace moss` and does not import a namespace at file scope
+
+## ToC ordering
+
+The top of a file is the table of contents. The entry point comes before the functions it calls.
+
+- In a `.cpp` file, prototype each function that is called before it is defined. Prototypes sit after the includes and the namespace imports. `main` has no prototype
+- Define `main` first, then the other functions in the same order as their prototypes. The contract comment sits on the definition
+- In a class, `private` comes first, then `protected`, then `public`. Define each method inside the class. A type that method needs is placed above the class
+
+## Layout
+
+- 4-space indentation, Allman braces, and braces on every control structure
+- A blank line between logical groups
+- When a parameter list or a call wraps, the closing `)` goes on its own line
+- A `struct` is a C struct: public data only, no methods, and no access heading
+- A `class` has behavior or more than one access section. Label `private:`, then `protected:`, then `public:`. Write each label the class uses. Members of a class are private by default, and the label is still written
+- Take a required argument by `const` reference. Use a pointer when the value may be absent
+- A conversion is `static_cast<Target>(value)`. A C-style cast, if one appears, has a space after the type: `(float) value`
+- Name a template parameter for its role (`E`, `C`, `N`), not `T`
+
+## Members and locals
+
+- Every access to an instance member uses `this->`, in the method body
+- A constructor initializer names the member directly
+- `auto` is for a local whose right-hand side names the type (`auto node = new Node(value)`). Write the type when the right-hand side does not (`int index = this->find(value)`)
+
+```cpp
+namespace moss
+{
+
+template <typename E>
+class LinkedList
+{
+private:
+    struct Node
+    {
+        E value;
+        Node* next;
+    };
+
+    Node* head;
+    int count;
+
+    void clear()
+    {
+        // Release every node the list owns.
+        Node* current = this->head;
+
+        while (current != nullptr)
+        {
+            Node* next = current->next;
+            delete current;
+            current = next;
+        }
+
+        this->head = nullptr;
+        this->count = 0;
+    }
+
+public:
+    LinkedList()
+        : head(nullptr)
+        , count(0)
+    {
+    }
+
+    ~LinkedList()
+    {
+        this->clear();
+    }
+
+    LinkedList(const LinkedList&) = delete;
+
+    LinkedList& operator=(const LinkedList&) = delete;
+
+    LinkedList(LinkedList&&) = delete;
+
+    LinkedList& operator=(LinkedList&&) = delete;
+
+    /// Insert value at the front of the list.
+    /// @param value Value to insert.
+    void add(const E& value)
+    {
+        // Link a node at the front.
+        auto node = new Node(value);
+        node->next = this->head;
+        this->head = node;
+        this->count++;
+    }
+};
+
+}
+```
+
+## Documentation
+
+Public contract comments and method-body comments live in `documentation-standards.mdc`.

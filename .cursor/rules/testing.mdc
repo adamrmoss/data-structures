@@ -1,0 +1,53 @@
+---
+description: GoogleTest fixtures under test/, one file per structure
+alwaysApply: true
+---
+
+# Testing
+
+Tests live in `test/` and are not installed. Every feature ships with GoogleTest coverage in the same change.
+
+## Shape
+
+- GoogleTest. The test target links `gtest_main`. Do not write a `main` in a test file
+- One file per structure: `test/linked-list-tests.cpp` for `LinkedList`
+- The fixture class is named for the type: `LinkedListTests`
+- Includes follow the same paragraphs as a header: C standard library, then GoogleTest, then `moss/*`. See `cpp-standards.mdc`
+- Import `moss` and `testing` with `using namespace`, then use the short names
+- `EXPECT_*` checks the result and continues. `ASSERT_*` stops the test when a later line depends on the check
+- Test code may use GoogleTest. Test code may not use the C++ standard library. See `library-boundary.mdc`
+- A new structure gets `test/<name>-tests.cpp` and a `CMakeLists.txt` entry
+- Keep the `CMakeLists.txt` test source list and similar file lists sorted
+- A change to an existing type updates that type's tests
+- The check after tests is `./tests`. Do not propose `vcpkg`, CMake, or `ctest` command blocks. Do not run them
+
+## What to test
+
+- Behavior of the structure: insertion, removal, lookup, emptiness, and the boundary values
+- A type with no branching and no ownership does not need a test
+
+## What not to test
+
+- CMake wiring, the install rule, and the interface-library target
+
+```cpp
+#include <gtest/gtest.h>
+
+#include <moss/linked-list.hpp>
+
+using namespace moss;
+using namespace testing;
+
+class LinkedListTests : public Test
+{
+protected:
+    LinkedList<int> values;
+};
+
+TEST_F(LinkedListTests, AddIncreasesCount)
+{
+    this->values.add(1);
+
+    EXPECT_EQ(this->values.count(), 1);
+}
+```

@@ -1,0 +1,14 @@
+---
+description: Never open or drive a browser; the user verifies anything visual
+alwaysApply: true
+---
+
+# Browser Windows
+
+- Never open a browser window, tab, or preview
+- Never navigate, click, type, scroll, screenshot, or otherwise drive a browser
+- This includes IDE browser tools, computer-use control of a browser, and any headless browser
+
+When a change needs a look, name the screen and leave the check to the user, the same way CLI commands are proposed and not run.
+
+A plan or task that says to open a browser does not override this.
