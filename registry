@@ -1,0 +1,45 @@
+#!/bin/sh
+# Fill the moss-data-structures SHA512 from the v1.0.0 GitHub archive, then update the versions database.
+# Prerequisite: tag v1.0.0 is pushed to origin. When VCPKG_ROOT is unset, this uses ./out/vcpkg from ./tests.
+
+set -e
+
+root=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+cd "$root"
+
+tag=v1.0.0
+archive="$root/out/${tag}.tar.gz"
+portfile="$root/ports/moss-data-structures/portfile.cmake"
+url="https://github.com/adamrmoss/data-structures/archive/refs/tags/${tag}.tar.gz"
+
+mkdir -p "$root/out"
+
+if [ -z "$VCPKG_ROOT" ]; then
+    VCPKG_ROOT="$root/out/vcpkg"
+    export VCPKG_ROOT
+
+    if [ ! -f "$VCPKG_ROOT/.vcpkg-root" ]; then
+        git clone --depth 1 https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+    fi
+fi
+
+curl -L --fail --output "$archive" "$url"
+hash=$(shasum -a 512 "$archive" | awk '{ print $1 }')
+
+# Keep the rest of the portfile. Only the archive hash changes after the tag exists.
+awk -v hash="$hash" '
+    $1 == "SHA512" { print "    SHA512 " hash; next }
+    { print }
+' "$portfile" > "$portfile.tmp"
+mv "$portfile.tmp" "$portfile"
+
+if git diff --quiet -- ports/moss-data-structures; then
+    vcpkg \
+        --x-builtin-ports-root="$root/ports" \
+        --x-builtin-registry-versions-dir="$root/versions" \
+        x-add-version moss-data-structures \
+        --overwrite-version
+else
+    echo "Wrote SHA512 $hash to ports/moss-data-structures/portfile.cmake"
+    echo "Commit that file, then run ./registry again to update versions/."
+fi
