@@ -511,9 +511,9 @@ public:
         size_t hashed = 0;
 
         // Mix each code point into the running hash.
-        for (size_t index = 0; index < this->characterCount; index++)
+        for (Character character : *this)
         {
-            hashed = hashed * 31 + static_cast<size_t>(this->characters[index].codePoint());
+            hashed = hashed * 31 + static_cast<size_t>(character.codePoint());
         }
 
         return hashed;

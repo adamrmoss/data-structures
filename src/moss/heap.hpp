@@ -45,7 +45,7 @@ private:
         {
             size_t parent = this->parentOf(index);
 
-            if (this->values[index].compareTo(this->values[parent]) >= 0)
+            if (this->values[index] >= this->values[parent])
             {
                 return;
             }
@@ -64,12 +64,12 @@ private:
             size_t right = this->rightOf(index);
 
             // Choose the lower child when a right child exists.
-            if (right < this->values.count() && this->values[right].compareTo(this->values[lowest]) < 0)
+            if (right < this->values.count() && this->values[right] < this->values[lowest])
             {
                 lowest = right;
             }
 
-            if (this->values[lowest].compareTo(this->values[index]) >= 0)
+            if (this->values[lowest] >= this->values[index])
             {
                 return;
             }

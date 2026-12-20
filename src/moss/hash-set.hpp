@@ -6,7 +6,6 @@
 #include <moss/exception.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
-#include <moss/pair.hpp>
 #include <moss/set.hpp>
 
 namespace moss
@@ -132,12 +131,11 @@ public:
     ArrayList<E> toList() const override
     {
         ArrayList<E> values;
-        ArrayList<Pair<E, Number<int>>> entries = this->entries.toList();
 
-        // Copy each key out of the table snapshot.
-        for (size_t index = 0; index < entries.count(); index++)
+        // Copy each value.
+        for (const E& value : *this)
         {
-            values.push(entries[index].key);
+            values.push(value);
         }
 
         return values;

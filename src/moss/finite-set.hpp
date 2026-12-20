@@ -353,13 +353,10 @@ public:
     {
         ArrayList<size_t> values;
 
-        // Walk words from the lowest indices, and bits from the least-significant bit.
-        for (size_t index = 0; index < this->universeSize; index++)
+        // Copy each present index in order.
+        for (size_t index : *this)
         {
-            if (this->holds(index))
-            {
-                values.push(index);
-            }
+            values.push(index);
         }
 
         return values;
@@ -370,12 +367,11 @@ public:
     TreeSet<Number<size_t>> toSet() const
     {
         TreeSet<Number<size_t>> values;
-        ArrayList<size_t> indices = this->toList();
 
         // Box each present index.
-        for (size_t offset = 0; offset < indices.count(); offset++)
+        for (size_t index : *this)
         {
-            values.add(Number<size_t>(indices[offset]));
+            values.add(Number<size_t>(index));
         }
 
         return values;
