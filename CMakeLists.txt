@@ -68,8 +68,10 @@ if(BUILD_TESTING)
         test/array-list-tests.cpp
         test/binary-search-tree-tests.cpp
         test/character-tests.cpp
+        test/finite-set-tests.cpp
         test/hash-set-tests.cpp
         test/hash-table-tests.cpp
+        test/heap-tests.cpp
         test/linked-list-tests.cpp
         test/number-tests.cpp
         test/string-tests.cpp

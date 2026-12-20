@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <stdint.h>
 
 #include <gtest/gtest.h>
 
@@ -71,17 +70,20 @@ TEST_F(NumberTests, CompareToOrdersDoubles)
     EXPECT_EQ(low.compareTo(low), 0);
 }
 
-TEST_F(NumberTests, CompareToOrdersSizeT)
+TEST_F(NumberTests, CompareToOrdersUnsignedWithoutWrap)
 {
-    Number<size_t> low(0);
-    Number<size_t> high(1);
-    Number<size_t> large(SIZE_MAX);
+    Number<size_t> low(1);
+    Number<size_t> high(2);
+    Number<size_t> zero(0);
+    Number<size_t> wrapped(static_cast<size_t>(-1));
 
     EXPECT_EQ(low.compareTo(high), -1);
     EXPECT_EQ(high.compareTo(low), 1);
     EXPECT_EQ(low.compareTo(low), 0);
-    EXPECT_EQ(low.compareTo(large), -1);
-    EXPECT_EQ(large.compareTo(low), 1);
+    EXPECT_LT(low, high);
+    EXPECT_EQ(zero.compareTo(wrapped), -1);
+    EXPECT_EQ(wrapped.compareTo(zero), 1);
+    EXPECT_LT(zero, wrapped);
 }
 
 TEST_F(NumberTests, OrdersByValue)
