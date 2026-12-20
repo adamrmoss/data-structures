@@ -210,14 +210,12 @@ private:
         // Walk left or right until the key appears or the walk ends.
         while (current != nullptr)
         {
-            int order = key.compareTo(current->entry.key);
-
-            if (order == 0)
+            if (key == current->entry.key)
             {
                 return current;
             }
 
-            if (order < 0)
+            if (key < current->entry.key)
             {
                 current = current->left;
             }
@@ -249,9 +247,7 @@ private:
         while (current != nullptr)
         {
             parent = current;
-            int order = key.compareTo(current->entry.key);
-
-            if (order < 0)
+            if (key < current->entry.key)
             {
                 current = current->left;
             }
@@ -263,7 +259,7 @@ private:
 
         node->parent = parent;
 
-        if (key.compareTo(parent->entry.key) < 0)
+        if (key < parent->entry.key)
         {
             parent->left = node;
         }
