@@ -124,11 +124,11 @@ Configure the consumer with the vcpkg toolchain, then build.
 
 ### Release
 
-The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.0.0` uses tag `v1.0.0`.
+The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.0.2` uses tag `v1.0.2`.
 
 1. Set the version in `CMakeLists.txt` and `ports/moss-data-structures/vcpkg.json`.
-2. Commit that tree, tag `v` plus the version, and push the tag.
-3. Run `./registry`. Commit `ports/moss-data-structures/portfile.cmake` if the archive hash changed, then run `./registry` again to update `versions/`.
-4. Commit `versions/`. The registry baseline is the commit that contains those files.
+2. Commit that tree, tag `v` plus the version, and push the branch and the tag.
+3. Run `./registry`. It reads the port version and hashes that tag. If it rewrites the SHA512, commit `ports/moss-data-structures/portfile.cmake` and run `./registry` again.
+4. Commit `versions/` and push. The registry baseline is the commit that contains those files.
 
 `./registry` needs POSIX `sh`, `git`, `curl`, `shasum`, and `awk`. It uses the same vcpkg tree as `./tests`.

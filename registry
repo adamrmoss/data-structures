@@ -1,13 +1,14 @@
 #!/bin/sh
-# Fill the moss-data-structures SHA512 from the v1.0.0 GitHub archive, then update the versions database.
-# Prerequisite: tag v1.0.0 is pushed to origin. When VCPKG_ROOT is unset, this uses ./out/vcpkg.
+# Fill the moss-data-structures SHA512 from the GitHub archive for the port version, then update the versions database.
+# Prerequisite: tag v plus that version is pushed to origin. When VCPKG_ROOT is unset, this uses ./out/vcpkg.
 
 set -e
 
 root=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 cd "$root"
 
-tag=v1.0.0
+version=$(awk -F '"' '/"version":/ { print $4; exit }' "$root/ports/moss-data-structures/vcpkg.json")
+tag="v${version}"
 archive="$root/out/${tag}.tar.gz"
 portfile="$root/ports/moss-data-structures/portfile.cmake"
 url="https://github.com/adamrmoss/data-structures/archive/refs/tags/${tag}.tar.gz"
