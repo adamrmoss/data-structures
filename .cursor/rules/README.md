@@ -7,7 +7,7 @@ Project rules live in `.cursor/rules/`. Every rule here is `alwaysApply: true`.
 | `agent-decision-guardrails.mdc` | Smallest fix, match existing patterns, honor stated constraints |
 | `browser-windows.mdc` | Never open or drive a browser |
 | `classic-oo.mdc` | Inheritance, plain type names, no `I` prefix |
-| `collaborative-workflow.mdc` | Design before code; one slice at a time |
+| `collaborative-workflow.mdc` | Work with the user; design before code; finish the requested work |
 | `cpp-standards.mdc` | C++20, `moss`, whole-namespace imports, ToC ordering, Java-style casing, Allman, `this->`, `auto` |
 | `documentation-standards.mdc` | Doxygen contract comments and step comments in method bodies |
 | `domain-decomposition.mdc` | No `Helper`, `Util`, or `Extensions` |

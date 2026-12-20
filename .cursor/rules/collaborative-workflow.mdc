@@ -1,5 +1,5 @@
 ---
-description: Work with the user step-by-step; design before build; never take over
+description: Work with the user; design before build; finish the requested work; never take over
 alwaysApply: true
 ---
 
@@ -9,17 +9,20 @@ The user owns this project. The agent assists. It does not drive architecture or
 
 ## Design Before Code
 
-For a new structure, a refactor, or a cross-cutting change:
-
-1. **Propose** — outline the shape and the tradeoffs in plain language
-2. **Wait** — do not implement until the user agrees on approach and scope
-3. **Implement in phases** — one agreed slice at a time, and confirm before the next slice
+For a new structure, a refactor, or a cross-cutting change, design with the user before coding. If the approach is unclear, the tradeoffs are real, or the user is questioning design, switch to Plan mode.
 
 If the user is questioning design, discussing alternatives, or has reverted work, stop coding and return to the design discussion.
 
+## Finish The Requested Work
+
+Doing half the work is not collaboration. When the user asks for a task, do that whole task.
+
+- Do not split a requested task into slices, phases, or a first step that leaves the rest undone
+- Do not wait for a second confirmation after the user has already asked for the work
+- Tests for the feature being built are part of that feature
+
 ## Do Not Rush Ahead
 
-- Tests for the feature being built are part of that feature
 - Do not add CMake changes, docs, or a second structure "while you're here"
 - Do not treat silence or a broad goal as approval to ship a complete library
 - A revert means no. Do not reintroduce the same change without a new agreement
@@ -31,4 +34,4 @@ If the user is questioning design, discussing alternatives, or has reverted work
 
 ## When the User Asks "Can we…?"
 
-Treat it as a design question first. Answer with a proposed shape and ask what to build first.
+Treat it as a design question first. Answer with a proposed shape and ask what to build. When they ask to build it, build the whole thing.

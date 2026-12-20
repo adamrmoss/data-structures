@@ -42,7 +42,7 @@ The CMake target is an interface library: it carries the include path and C++20.
 ## Related Rules
 
 - `classic-oo.mdc` — inheritance, plain type names
-- `collaborative-workflow.mdc` — design before code
+- `collaborative-workflow.mdc` — work with the user; design before code; finish the requested work
 - `cpp-standards.mdc` — casing, braces, `this->`, `auto`
 - `documentation-standards.mdc` — contract comments and method-body comments
 - `domain-decomposition.mdc` — no `Helper`, `Util`, or `Extensions`

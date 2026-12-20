@@ -208,19 +208,19 @@ private:
 
     // Take ownership of buffers the caller allocated.
     String(char* ownedBytes, Character* ownedCharacters, size_t ownedByteCount, size_t ownedCharacterCount)
-        : bytes(ownedBytes)
-        , characters(ownedCharacters)
-        , byteCount(ownedByteCount)
-        , characterCount(ownedCharacterCount)
+        : bytes(ownedBytes),
+          characters(ownedCharacters),
+          byteCount(ownedByteCount),
+          characterCount(ownedCharacterCount)
     {
     }
 
     // Copy a byte slice and the characters that match it.
     String(const char* byteSource, size_t sourceByteCount, const Character* characterSource, size_t sourceCharacterCount)
-        : bytes(nullptr)
-        , characters(nullptr)
-        , byteCount(0)
-        , characterCount(0)
+        : bytes(nullptr),
+          characters(nullptr),
+          byteCount(0),
+          characterCount(0)
     {
         char* copiedBytes = String::copyBytes(byteSource, sourceByteCount);
         Character* copiedCharacters = String::copyCharacters(copiedBytes, characterSource, sourceCharacterCount);
@@ -232,10 +232,10 @@ private:
 
     // Copy a character span and encode it into a new C string.
     String(const Character* characterSource, size_t sourceCharacterCount)
-        : bytes(nullptr)
-        , characters(nullptr)
-        , byteCount(0)
-        , characterCount(0)
+        : bytes(nullptr),
+          characters(nullptr),
+          byteCount(0),
+          characterCount(0)
     {
         // Measure the UTF-8 form before allocating either buffer.
         size_t bytesSeen = String::encodedSize(characterSource, sourceCharacterCount);
@@ -303,10 +303,10 @@ public:
     /// Copy a C string of well-formed UTF-8 and store one Character per code point.
     /// @param text Null-terminated UTF-8 bytes to copy.
     String(const char* text)
-        : bytes(nullptr)
-        , characters(nullptr)
-        , byteCount(0)
-        , characterCount(0)
+        : bytes(nullptr),
+          characters(nullptr),
+          byteCount(0),
+          characterCount(0)
     {
         // Reject a missing C string.
         if (text == nullptr)
@@ -314,10 +314,10 @@ public:
             throw Exception("text");
         }
 
-        // Decode each code point into a list. The backing array is allocated once the count is known.
+        // Measure the C string, then decode each code point into a list.
+        size_t bytesSeen = strlen(text);
         ArrayList<Character> decoded;
         const char* cursor = text;
-        size_t bytesSeen = 0;
 
         while (*cursor != '\0')
         {
@@ -331,11 +331,11 @@ public:
 
             decoded.push(Character(codePoint));
             cursor += length;
-            bytesSeen = String::added(bytesSeen, length);
         }
 
         // Own a copy of the validated C string, then copy the decoded characters.
-        char* copiedBytes = String::copyBytes(text, bytesSeen);
+        auto copiedBytes = new char[bytesSeen + 1];
+        strcpy(copiedBytes, text);
         Character* copiedCharacters = nullptr;
 
         try
@@ -396,10 +396,10 @@ public:
     /// Take the bytes and characters from other and leave other empty.
     /// @param other String to take.
     String(String&& other)
-        : bytes(nullptr)
-        , characters(nullptr)
-        , byteCount(0)
-        , characterCount(0)
+        : bytes(nullptr),
+          characters(nullptr),
+          byteCount(0),
+          characterCount(0)
     {
         // Take the source buffers only after its empty C string exists.
         char* takenBytes = other.bytes;
