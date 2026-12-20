@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <moss/array-list.hpp>
 #include <moss/dictionary.hpp>
@@ -109,11 +110,7 @@ private:
 
         // Allocate empty buckets, then relink every live node.
         auto nextBuckets = new Node*[newCount];
-
-        for (size_t index = 0; index < newCount; index++)
-        {
-            nextBuckets[index] = nullptr;
-        }
+        memset(nextBuckets, 0, newCount * sizeof(Node*));
 
         if (this->buckets != nullptr)
         {
@@ -166,9 +163,9 @@ public:
         Node* node;
 
         Iterator(HashTable* table, size_t bucket, Node* node)
-            : table(table)
-            , bucket(bucket)
-            , node(node)
+            : table(table),
+              bucket(bucket),
+              node(node)
         {
             this->settle();
         }
@@ -234,9 +231,9 @@ public:
         const Node* node;
 
         ConstIterator(const HashTable* table, size_t bucket, const Node* node)
-            : table(table)
-            , bucket(bucket)
-            , node(node)
+            : table(table),
+              bucket(bucket),
+              node(node)
         {
             this->settle();
         }
@@ -293,9 +290,9 @@ public:
 
     /// Construct an empty table.
     HashTable()
-        : buckets(nullptr)
-        , bucketCount(0)
-        , elementCount(0)
+        : buckets(nullptr),
+          bucketCount(0),
+          elementCount(0)
     {
     }
 
@@ -308,9 +305,9 @@ public:
     /// Copy the entries from other.
     /// @param other Table to copy.
     HashTable(const HashTable& other)
-        : buckets(nullptr)
-        , bucketCount(0)
-        , elementCount(0)
+        : buckets(nullptr),
+          bucketCount(0),
+          elementCount(0)
     {
         // Insert a copy of every entry.
         if (other.buckets == nullptr)
@@ -354,9 +351,9 @@ public:
     /// Take the entries from other and leave other empty.
     /// @param other Table to take.
     HashTable(HashTable&& other)
-        : buckets(other.buckets)
-        , bucketCount(other.bucketCount)
-        , elementCount(other.elementCount)
+        : buckets(other.buckets),
+          bucketCount(other.bucketCount),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no buckets.
         other.leaveEmpty();

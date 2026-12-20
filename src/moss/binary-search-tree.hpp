@@ -24,7 +24,7 @@ private:
         Node* left;
         Node* right;
         Node* parent;
-        int height;
+        size_t height;
     };
 
     Node* root;
@@ -56,7 +56,7 @@ private:
         this->leaveEmpty();
     }
 
-    int heightOf(const Node* node) const
+    size_t heightOf(const Node* node) const
     {
         // A missing child has height zero.
         if (node == nullptr)
@@ -69,14 +69,28 @@ private:
 
     void refresh(Node* node)
     {
-        int left = this->heightOf(node->left);
-        int right = this->heightOf(node->right);
+        size_t left = this->heightOf(node->left);
+        size_t right = this->heightOf(node->right);
         node->height = 1 + (left > right ? left : right);
     }
 
     int balanceOf(const Node* node) const
     {
-        return this->heightOf(node->left) - this->heightOf(node->right);
+        size_t left = this->heightOf(node->left);
+        size_t right = this->heightOf(node->right);
+
+        // Compare the heights before subtracting so an unsigned difference cannot wrap.
+        if (left > right)
+        {
+            return static_cast<int>(left - right);
+        }
+
+        if (right > left)
+        {
+            return 0 - static_cast<int>(right - left);
+        }
+
+        return 0;
     }
 
     void replaceChild(Node* parent, Node* current, Node* next)
