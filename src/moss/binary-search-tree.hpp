@@ -369,7 +369,7 @@ public:
         }
 
         // Copy before releasing the current entries.
-        BinarySearchTree<K, V> copy(other);
+        auto copy = BinarySearchTree<K, V>(other);
         this->clear();
         this->root = copy.root;
         this->elementCount = copy.elementCount;
@@ -454,7 +454,7 @@ public:
             throw Exception("key");
         }
 
-        V taken = static_cast<V&&>(node->entry.value);
+        auto taken = static_cast<V&&>(node->entry.value);
         Node* rebalanceFrom = node->parent;
 
         // A node with two children takes the successor's entry, then drops the successor.

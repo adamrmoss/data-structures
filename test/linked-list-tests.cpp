@@ -133,7 +133,7 @@ TEST_F(LinkedListTests, SubscriptPastTheEndThrows)
     expectException(
         [&]()
         {
-            LinkedList<int> empty = LinkedList<int>::of();
+            auto empty = LinkedList<int>::of();
             empty[0];
         },
         "index"
@@ -165,7 +165,7 @@ TEST_F(LinkedListTests, ShiftOnEmptyThrows)
 TEST_F(LinkedListTests, CopyMatchesAndIsSeparate)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    LinkedList<int> copy = this->values;
+    auto copy = this->values;
 
     int copied[] = {1, 2, 3};
     expectElements(copy, copied);
@@ -179,8 +179,8 @@ TEST_F(LinkedListTests, CopyMatchesAndIsSeparate)
 TEST_F(LinkedListTests, MoveLeavesTheSourceEmpty)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    LinkedList<int> copy = this->values;
-    LinkedList<int> taken = static_cast<LinkedList<int>&&>(copy);
+    auto copy = this->values;
+    auto taken = static_cast<LinkedList<int>&&>(copy);
 
     EXPECT_TRUE(copy.isEmpty());
     EXPECT_EQ(copy.count(), 0);
@@ -198,7 +198,7 @@ TEST_F(LinkedListTests, MoveLeavesTheSourceEmpty)
 TEST_F(LinkedListTests, AssignReplacesElements)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    LinkedList<int> other = LinkedList<int>::of(9, 8, 7, 6);
+    auto other = LinkedList<int>::of(9, 8, 7, 6);
 
     other = this->values;
 
@@ -221,7 +221,7 @@ TEST_F(LinkedListTests, AssignToSelfKeepsElements)
 TEST_F(LinkedListTests, MoveAssignLeavesTheSourceEmpty)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    LinkedList<int> other = LinkedList<int>::of(9);
+    auto other = LinkedList<int>::of(9);
 
     other = static_cast<LinkedList<int>&&>(this->values);
 
@@ -243,7 +243,7 @@ TEST_F(LinkedListTests, MoveAssignToSelfKeepsElements)
 TEST_F(LinkedListTests, IteratorWalksEveryElement)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    LinkedList<int>::Iterator cursor = this->values.begin();
+    auto cursor = this->values.begin();
 
     EXPECT_EQ(*cursor, 1);
     ++cursor;
@@ -265,7 +265,7 @@ TEST_F(LinkedListTests, RangeForReadsEveryElement)
     int expected[] = {1, 2, 3};
     size_t index = 0;
 
-    for (int value : this->values)
+    for (auto value : this->values)
     {
         EXPECT_EQ(value, expected[index]);
         index++;
@@ -278,7 +278,7 @@ TEST_F(LinkedListTests, MutableIteratorWritesThrough)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
 
-    for (int& value : this->values)
+    for (auto& value : this->values)
     {
         value = value + 10;
     }
@@ -290,8 +290,8 @@ TEST_F(LinkedListTests, MutableIteratorWritesThrough)
 TEST_F(LinkedListTests, ConstIteratorWalksEveryElement)
 {
     this->values = LinkedList<int>::of(1, 2, 3);
-    const LinkedList<int>& frozen = this->values;
-    LinkedList<int>::ConstIterator cursor = frozen.begin();
+    const auto& frozen = this->values;
+    auto cursor = frozen.begin();
 
     EXPECT_EQ(*cursor, 1);
     ++cursor;

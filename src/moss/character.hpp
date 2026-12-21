@@ -188,7 +188,7 @@ public:
     /// @return The UTF-8 bytes. A surrogate is encoded as U+FFFD.
     EncodedCharacter encode() const
     {
-        EncodedCharacter encoded = {};
+        auto encoded = EncodedCharacter{};
         char32_t codePoint = this->codePointValue;
 
         // Surrogates have no UTF-8 form. Substitute the replacement character.

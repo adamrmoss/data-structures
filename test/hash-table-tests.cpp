@@ -27,7 +27,7 @@ static bool holdsPair(
     int value
 )
 {
-    for (const Pair<Number<int>, Number<int>>& entry : entries)
+    for (const auto& entry : entries)
     {
         if (entry.key.value() == key && entry.value.value() == value)
         {
@@ -73,14 +73,14 @@ TEST_F(HashTableTests, SubscriptInsertsAndReplaces)
 TEST_F(HashTableTests, ConstSubscriptReadsAPresentKey)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    const HashTable<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
 
     EXPECT_EQ(frozen[Number<int>(1)].value(), 10);
 }
 
 TEST_F(HashTableTests, ConstSubscriptMissingKeyThrows)
 {
-    const HashTable<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
 
     expectException(
         [&]()
@@ -144,7 +144,7 @@ TEST_F(HashTableTests, ToListHoldsEveryPair)
 {
     this->values[Number<int>(1)] = Number<int>(10);
     this->values[Number<int>(2)] = Number<int>(20);
-    ArrayList<Pair<Number<int>, Number<int>>> entries = this->values.toList();
+    auto entries = this->values.toList();
 
     EXPECT_EQ(entries.count(), 2);
     EXPECT_TRUE(holdsPair(entries, 1, 10));
@@ -183,7 +183,7 @@ TEST_F(HashTableTests, CollisionKeysStillLookupReplaceAndRemove)
 TEST_F(HashTableTests, CopyMatchesAndIsSeparate)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    HashTable<Number<int>, Number<int>> copy = this->values;
+    auto copy = this->values;
 
     copy[Number<int>(1)] = Number<int>(99);
     copy[Number<int>(2)] = Number<int>(20);
@@ -197,7 +197,7 @@ TEST_F(HashTableTests, CopyMatchesAndIsSeparate)
 TEST_F(HashTableTests, MoveLeavesTheSourceEmpty)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    HashTable<Number<int>, Number<int>> taken = static_cast<HashTable<Number<int>, Number<int>>&&>(this->values);
+    auto taken = static_cast<HashTable<Number<int>, Number<int>>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_EQ(taken[Number<int>(1)].value(), 10);
@@ -251,7 +251,7 @@ TEST_F(HashTableTests, IteratorAndRangeForVisitEveryPair)
     this->values[Number<int>(2)] = Number<int>(20);
     size_t seen = 0;
 
-    for (Pair<Number<int>, Number<int>>& entry : this->values)
+    for (auto& entry : this->values)
     {
         EXPECT_TRUE(entry.key.value() == 1 || entry.key.value() == 2);
         seen++;
@@ -259,10 +259,10 @@ TEST_F(HashTableTests, IteratorAndRangeForVisitEveryPair)
 
     EXPECT_EQ(seen, 2);
 
-    const HashTable<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
     seen = 0;
 
-    for (const Pair<Number<int>, Number<int>>& entry : frozen)
+    for (const auto& entry : frozen)
     {
         EXPECT_TRUE(holdsPair(this->values.toList(), entry.key.value(), entry.value.value()));
         seen++;

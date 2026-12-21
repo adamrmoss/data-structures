@@ -33,7 +33,7 @@ private:
 
     void swapAt(size_t left, size_t right)
     {
-        E held = static_cast<E&&>(this->values[left]);
+        auto held = static_cast<E&&>(this->values[left]);
         this->values[left] = static_cast<E&&>(this->values[right]);
         this->values[right] = static_cast<E&&>(held);
     }
@@ -137,7 +137,7 @@ public:
             throw Exception("empty");
         }
 
-        E taken = static_cast<E&&>(this->values[0]);
+        auto taken = static_cast<E&&>(this->values[0]);
 
         // A single value leaves the heap empty.
         if (this->values.count() == 1)

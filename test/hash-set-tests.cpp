@@ -23,7 +23,7 @@ static void expectException(Operation operation, const char* message)
 
 static bool holdsValue(const ArrayList<Number<int>>& values, int expected)
 {
-    for (const Number<int>& value : values)
+    for (const auto& value : values)
     {
         if (value.value() == expected)
         {
@@ -96,7 +96,7 @@ TEST_F(HashSetTests, ToListHoldsEveryValue)
 {
     this->values.add(Number<int>(1));
     this->values.add(Number<int>(2));
-    ArrayList<Number<int>> listed = this->values.toList();
+    auto listed = this->values.toList();
 
     EXPECT_EQ(listed.count(), 2);
     EXPECT_TRUE(holdsValue(listed, 1));
@@ -121,7 +121,7 @@ TEST_F(HashSetTests, GrowthKeepsEveryValue)
 TEST_F(HashSetTests, CopyMatchesAndIsSeparate)
 {
     this->values.add(Number<int>(1));
-    HashSet<Number<int>> copy = this->values;
+    auto copy = this->values;
 
     copy.add(Number<int>(2));
 
@@ -133,7 +133,7 @@ TEST_F(HashSetTests, CopyMatchesAndIsSeparate)
 TEST_F(HashSetTests, MoveLeavesTheSourceEmpty)
 {
     this->values.add(Number<int>(1));
-    HashSet<Number<int>> taken = static_cast<HashSet<Number<int>>&&>(this->values);
+    auto taken = static_cast<HashSet<Number<int>>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_TRUE(taken.contains(Number<int>(1)));
@@ -187,7 +187,7 @@ TEST_F(HashSetTests, IteratorAndRangeForVisitEveryValue)
     this->values.add(Number<int>(2));
     size_t seen = 0;
 
-    for (const Number<int>& value : this->values)
+    for (const auto& value : this->values)
     {
         EXPECT_TRUE(value.value() == 1 || value.value() == 2);
         seen++;

@@ -21,7 +21,7 @@ static void expectException(Operation operation, const char* message)
 
 static void expectEncoded(const Character& character, const char* bytes, size_t length)
 {
-    EncodedCharacter encoded = character.encode();
+    auto encoded = character.encode();
 
     EXPECT_STREQ(encoded.bytes, bytes);
     EXPECT_EQ(encoded.length, length);
@@ -41,7 +41,7 @@ TEST_F(CharacterTests, DefaultStoresTheLowestCodePoint)
 TEST_F(CharacterTests, CopyInitializationStoresTheCodePoint)
 {
     Character letter = 'A';
-    Character copy = letter;
+    auto copy = letter;
 
     EXPECT_EQ(letter.codePoint(), 0x41);
     EXPECT_EQ(copy.codePoint(), 0x41);
@@ -49,9 +49,9 @@ TEST_F(CharacterTests, CopyInitializationStoresTheCodePoint)
 
 TEST_F(CharacterTests, StoresTheCodePoint)
 {
-    Character letter('A');
-    Character snowman(0x2603);
-    Character grin(0x1F600);
+    auto letter = Character('A');
+    auto snowman = Character(0x2603);
+    auto grin = Character(0x1F600);
 
     EXPECT_EQ(letter.codePoint(), 0x41);
     EXPECT_EQ(snowman.codePoint(), 0x2603);
@@ -60,9 +60,9 @@ TEST_F(CharacterTests, StoresTheCodePoint)
 
 TEST_F(CharacterTests, EqualCodePointsShareAHash)
 {
-    Character left('A');
-    Character right('A');
-    Character other('Z');
+    auto left = Character('A');
+    auto right = Character('A');
+    auto other = Character('Z');
 
     EXPECT_EQ(left.hash(), right.hash());
     EXPECT_NE(left.hash(), other.hash());
@@ -70,8 +70,8 @@ TEST_F(CharacterTests, EqualCodePointsShareAHash)
 
 TEST_F(CharacterTests, AcceptsTheEndsOfTheCodespace)
 {
-    Character lowest(Character::MIN_CODE_POINT);
-    Character highest(Character::MAX_CODE_POINT);
+    auto lowest = Character(Character::MIN_CODE_POINT);
+    auto highest = Character(Character::MAX_CODE_POINT);
 
     EXPECT_EQ(lowest.codePoint(), 0);
     EXPECT_EQ(highest.codePoint(), 0x10FFFF);
@@ -85,7 +85,7 @@ TEST_F(CharacterTests, RejectsAValuePastTheCodespace)
     expectException(
         []()
         {
-            Character past(Character::MAX_CODE_POINT + 1);
+            auto past = Character(Character::MAX_CODE_POINT + 1);
         },
         "codePoint"
     );
@@ -156,9 +156,9 @@ TEST_F(CharacterTests, DecodeAgreesWithEncode)
 {
     char32_t codePoints[] = {0x41, 0x80, 0x2603, 0x1F600, 0x10FFFF};
 
-    for (char32_t expected : codePoints)
+    for (auto expected : codePoints)
     {
-        EncodedCharacter encoded = Character(expected).encode();
+        auto encoded = Character(expected).encode();
         char32_t codePoint = 0;
         size_t length = Character::decode(encoded.bytes, &codePoint);
 
@@ -183,7 +183,7 @@ TEST_F(CharacterTests, DecodeRejectsIllFormedSequences)
         "\xF0\x9F\x98"
     };
 
-    for (const char* text : texts)
+    for (auto text : texts)
     {
         char32_t codePoint = 99;
 
@@ -194,9 +194,9 @@ TEST_F(CharacterTests, DecodeRejectsIllFormedSequences)
 
 TEST_F(CharacterTests, CompareToSubtractsCodePoints)
 {
-    Character low('A');
-    Character high('Z');
-    Character grin(0x1F600);
+    auto low = Character('A');
+    auto high = Character('Z');
+    auto grin = Character(0x1F600);
 
     EXPECT_EQ(low.compareTo(high), static_cast<int>('A') - static_cast<int>('Z'));
     EXPECT_EQ(high.compareTo(low), static_cast<int>('Z') - static_cast<int>('A'));
@@ -206,8 +206,8 @@ TEST_F(CharacterTests, CompareToSubtractsCodePoints)
 
 TEST_F(CharacterTests, OrdersByCodePoint)
 {
-    Character low('A');
-    Character high('Z');
+    auto low = Character('A');
+    auto high = Character('Z');
 
     EXPECT_LT(low, high);
     EXPECT_GT(high, low);
@@ -223,7 +223,7 @@ TEST_F(CharacterTests, RecognizesAsciiWhitespace)
 {
     char32_t whitespace[] = {' ', '\t', '\n', '\v', '\f', '\r'};
 
-    for (char32_t codePoint : whitespace)
+    for (auto codePoint : whitespace)
     {
         EXPECT_TRUE(Character(codePoint).isAsciiWhitespace());
     }
@@ -233,7 +233,7 @@ TEST_F(CharacterTests, RejectsOtherCodePointsAsWhitespace)
 {
     char32_t others[] = {0x00, 'A', '0', 0x00A0, 0x1680, 0x2028, 0x3000, 0x1F600};
 
-    for (char32_t codePoint : others)
+    for (auto codePoint : others)
     {
         EXPECT_FALSE(Character(codePoint).isAsciiWhitespace());
     }

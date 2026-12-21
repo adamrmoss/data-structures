@@ -130,7 +130,7 @@ public:
         }
 
         // Copy before releasing the current nodes.
-        LinkedList<E> copy(other);
+        auto copy = LinkedList<E>(other);
         this->clear();
         this->head = copy.head;
         this->tail = copy.tail;
@@ -219,7 +219,7 @@ public:
 
         // Move the back value out, then unlink that node.
         Node* node = this->tail;
-        E taken = static_cast<E&&>(node->value);
+        auto taken = static_cast<E&&>(node->value);
         this->tail = node->previous;
 
         // Clear the head when no tail remains.
@@ -270,7 +270,7 @@ public:
 
         // Move the front value out, then unlink that node.
         Node* node = this->head;
-        E taken = static_cast<E&&>(node->value);
+        auto taken = static_cast<E&&>(node->value);
         this->head = node->next;
 
         // Clear the tail when no head remains.

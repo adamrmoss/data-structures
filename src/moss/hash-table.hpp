@@ -174,7 +174,7 @@ public:
           elementCount(0)
     {
         // Insert a copy of every entry.
-        for (const Pair<K, V>& entry : other)
+        for (const auto& entry : other)
         {
             (*this)[entry.key] = entry.value;
         }
@@ -192,7 +192,7 @@ public:
         }
 
         // Copy before releasing the current entries.
-        HashTable<K, V> copy(other);
+        auto copy = HashTable<K, V>(other);
         this->clear();
         this->buckets = copy.buckets;
         this->bucketCount = copy.bucketCount;
@@ -288,7 +288,7 @@ public:
         {
             if (current->entry.key == key)
             {
-                V taken = static_cast<V&&>(current->entry.value);
+                auto taken = static_cast<V&&>(current->entry.value);
 
                 if (previous == nullptr)
                 {
@@ -326,7 +326,7 @@ public:
         ArrayList<Pair<K, V>> entries;
 
         // Copy every live entry.
-        for (const Pair<K, V>& entry : *this)
+        for (const auto& entry : *this)
         {
             entries.push(entry);
         }

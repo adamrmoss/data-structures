@@ -8,7 +8,7 @@ Project rules live in `.cursor/rules/`. Every rule here is `alwaysApply: true`.
 | `browser-windows.mdc` | Never open or drive a browser |
 | `classic-oo.mdc` | Inheritance, plain type names, no `I` prefix |
 | `collaborative-workflow.mdc` | Work with the user; design before code; finish the requested work |
-| `cpp-standards.mdc` | C++20, `moss`, whole-namespace imports, ToC ordering, Java-style casing, Allman, `this->`, `auto` |
+| `cpp-standards.mdc` | C++20, `moss`, whole-namespace imports, ToC ordering, Java-style casing, Java-like construction, `auto` when the type is obvious, Allman, `this->` |
 | `documentation-standards.mdc` | Doxygen contract comments and step comments in method bodies |
 | `domain-decomposition.mdc` | No `Helper`, `Util`, or `Extensions` |
 | `error-ownership-and-recovery.mdc` | Fix generated-code failures; the user runs the compiler |

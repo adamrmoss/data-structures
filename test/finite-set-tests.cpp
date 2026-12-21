@@ -24,7 +24,7 @@ static void expectException(Operation operation, const char* message)
 
 static void expectIndices(const FiniteSet& set, const size_t* expected, size_t count)
 {
-    ArrayList<size_t> listed = set.toList();
+    auto listed = set.toList();
 
     ASSERT_EQ(listed.count(), count);
     ASSERT_EQ(set.count(), count);
@@ -58,7 +58,7 @@ TEST_F(FiniteSetTests, EmptySetHasNoValues)
 
 TEST_F(FiniteSetTests, EmptyUniverseHoldsNoIndices)
 {
-    FiniteSet empty(0);
+    auto empty = FiniteSet(0);
 
     EXPECT_EQ(empty.universe(), 0);
     EXPECT_TRUE(empty.isEmpty());
@@ -155,8 +155,8 @@ TEST_F(FiniteSetTests, ToSetHoldsEveryIndexInOrder)
     this->values.add(5);
     this->values.add(1);
     this->values.add(3);
-    TreeSet<Number<size_t>> boxed = this->values.toSet();
-    ArrayList<Number<size_t>> listed = boxed.toList();
+    auto boxed = this->values.toSet();
+    auto listed = boxed.toList();
 
     ASSERT_EQ(listed.count(), 3);
     EXPECT_EQ(listed[0].value(), 1);
@@ -166,7 +166,7 @@ TEST_F(FiniteSetTests, ToSetHoldsEveryIndexInOrder)
 
 TEST_F(FiniteSetTests, IndicesCrossAWordBoundary)
 {
-    FiniteSet wide(130);
+    auto wide = FiniteSet(130);
     wide.add(0);
     wide.add(31);
     wide.add(32);
@@ -180,12 +180,12 @@ TEST_F(FiniteSetTests, IndicesCrossAWordBoundary)
 
 TEST_F(FiniteSetTests, UniteHoldsIndicesFromEitherSet)
 {
-    FiniteSet other(8);
+    auto other = FiniteSet(8);
     this->values.add(1);
     this->values.add(3);
     other.add(3);
     other.add(4);
-    FiniteSet united = this->values.unite(other);
+    auto united = this->values.unite(other);
     size_t expected[] = {1, 3, 4};
 
     expectIndices(united, expected, 3);
@@ -195,12 +195,12 @@ TEST_F(FiniteSetTests, UniteHoldsIndicesFromEitherSet)
 
 TEST_F(FiniteSetTests, IntersectHoldsIndicesFromBothSets)
 {
-    FiniteSet other(8);
+    auto other = FiniteSet(8);
     this->values.add(1);
     this->values.add(3);
     other.add(3);
     other.add(4);
-    FiniteSet shared = this->values.intersect(other);
+    auto shared = this->values.intersect(other);
     size_t expected[] = {3};
 
     expectIndices(shared, expected, 1);
@@ -208,12 +208,12 @@ TEST_F(FiniteSetTests, IntersectHoldsIndicesFromBothSets)
 
 TEST_F(FiniteSetTests, DifferenceDropsIndicesInOther)
 {
-    FiniteSet other(8);
+    auto other = FiniteSet(8);
     this->values.add(1);
     this->values.add(3);
     other.add(3);
     other.add(4);
-    FiniteSet remaining = this->values.difference(other);
+    auto remaining = this->values.difference(other);
     size_t expected[] = {1};
 
     expectIndices(remaining, expected, 1);
@@ -223,7 +223,7 @@ TEST_F(FiniteSetTests, ComplementHoldsAbsentIndices)
 {
     this->values.add(0);
     this->values.add(2);
-    FiniteSet flipped = this->values.complement();
+    auto flipped = this->values.complement();
     size_t expected[] = {1, 3, 4, 5, 6, 7};
 
     expectIndices(flipped, expected, 6);
@@ -234,8 +234,8 @@ TEST_F(FiniteSetTests, ComplementHoldsAbsentIndices)
 
 TEST_F(FiniteSetTests, ComplementOfAPartialLastWordKeepsCountInTheUniverse)
 {
-    FiniteSet wide(5);
-    FiniteSet flipped = wide.complement();
+    auto wide = FiniteSet(5);
+    auto flipped = wide.complement();
     size_t expected[] = {0, 1, 2, 3, 4};
 
     expectIndices(flipped, expected, 5);
@@ -244,7 +244,7 @@ TEST_F(FiniteSetTests, ComplementOfAPartialLastWordKeepsCountInTheUniverse)
 
 TEST_F(FiniteSetTests, AlgebraOnDifferentUniversesThrows)
 {
-    FiniteSet other(4);
+    auto other = FiniteSet(4);
 
     expectException(
         [&]()
@@ -272,7 +272,7 @@ TEST_F(FiniteSetTests, AlgebraOnDifferentUniversesThrows)
 TEST_F(FiniteSetTests, CopyMatchesAndIsSeparate)
 {
     this->values.add(1);
-    FiniteSet copy = this->values;
+    auto copy = this->values;
 
     copy.add(2);
 
@@ -284,7 +284,7 @@ TEST_F(FiniteSetTests, CopyMatchesAndIsSeparate)
 TEST_F(FiniteSetTests, MoveLeavesTheSourceEmpty)
 {
     this->values.add(1);
-    FiniteSet taken = static_cast<FiniteSet&&>(this->values);
+    auto taken = static_cast<FiniteSet&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_EQ(this->values.universe(), 0);
@@ -293,7 +293,7 @@ TEST_F(FiniteSetTests, MoveLeavesTheSourceEmpty)
 
 TEST_F(FiniteSetTests, AssignReplacesValues)
 {
-    FiniteSet other(8);
+    auto other = FiniteSet(8);
     this->values.add(1);
     other.add(7);
 
@@ -314,7 +314,7 @@ TEST_F(FiniteSetTests, AssignToSelfKeepsValues)
 
 TEST_F(FiniteSetTests, MoveAssignLeavesTheSourceEmpty)
 {
-    FiniteSet other(8);
+    auto other = FiniteSet(8);
     this->values.add(1);
     other.add(7);
 
@@ -341,7 +341,7 @@ TEST_F(FiniteSetTests, IteratorAndRangeForVisitEveryIndexInOrder)
     size_t expected[] = {1, 3, 5};
     size_t seen = 0;
 
-    for (size_t index : this->values)
+    for (auto index : this->values)
     {
         EXPECT_EQ(index, expected[seen]);
         seen++;

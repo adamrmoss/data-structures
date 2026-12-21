@@ -110,7 +110,7 @@ TEST_F(HeapTests, CopyMatchesAndIsSeparate)
 {
     this->values.add(Number<int>(2));
     this->values.add(Number<int>(1));
-    Heap<Number<int>> copy = this->values;
+    auto copy = this->values;
 
     copy.add(Number<int>(0));
 
@@ -122,7 +122,7 @@ TEST_F(HeapTests, CopyMatchesAndIsSeparate)
 TEST_F(HeapTests, MoveLeavesTheSourceEmpty)
 {
     this->values.add(Number<int>(1));
-    Heap<Number<int>> taken = static_cast<Heap<Number<int>>&&>(this->values);
+    auto taken = static_cast<Heap<Number<int>>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_EQ(taken.peek().value(), 1);

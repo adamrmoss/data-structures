@@ -149,7 +149,7 @@ private:
 
         for (size_t index = 0; index < count; index++)
         {
-            EncodedCharacter encoded = source[index].encode();
+            auto encoded = source[index].encode();
             memcpy(destination + offset, encoded.bytes, encoded.length);
             offset += encoded.length;
         }
@@ -349,7 +349,7 @@ public:
         }
 
         // Copy before releasing the current buffers.
-        String copy(other);
+        auto copy = String(other);
         *this = static_cast<String&&>(copy);
         return *this;
     }
@@ -452,7 +452,7 @@ public:
         size_t hashed = 0;
 
         // Mix each code point into the running hash.
-        for (Character character : *this)
+        for (auto character : *this)
         {
             hashed = hashed * 31 + static_cast<size_t>(character.codePoint());
         }

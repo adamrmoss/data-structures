@@ -196,7 +196,7 @@ public:
         }
 
         // Copy before releasing the current flags.
-        FiniteSet copy(other);
+        auto copy = FiniteSet(other);
         this->clear();
         this->flags = copy.flags;
         this->wordCount = copy.wordCount;
@@ -313,7 +313,7 @@ public:
         ArrayList<size_t> values;
 
         // Copy each present index in order.
-        for (size_t index : *this)
+        for (auto index : *this)
         {
             values.push(index);
         }
@@ -328,7 +328,7 @@ public:
         TreeSet<Number<size_t>> values;
 
         // Box each present index.
-        for (size_t index : *this)
+        for (auto index : *this)
         {
             values.add(Number<size_t>(index));
         }
@@ -342,7 +342,7 @@ public:
     FiniteSet unite(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Or each pair of words, then count the present indices.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -361,7 +361,7 @@ public:
     FiniteSet intersect(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // And each pair of words, then count the present indices.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -380,7 +380,7 @@ public:
     FiniteSet difference(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Keep bits that are set here and clear in other.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -397,7 +397,7 @@ public:
     /// @return A set holding every absent index.
     FiniteSet complement() const
     {
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Flip each word, then clear unused high bits in the last word.
         for (size_t word = 0; word < this->wordCount; word++)

@@ -144,7 +144,7 @@ public:
         }
 
         // Copy before releasing the current buffer.
-        ArrayList<E> copy(other);
+        auto copy = ArrayList<E>(other);
         this->clear();
         this->slots = copy.slots;
         this->elementCount = copy.elementCount;
@@ -227,7 +227,7 @@ public:
 
         // Move the back value out, then destroy its slot.
         E* slot = this->elementAt(this->elementCount - 1);
-        E taken = static_cast<E&&>(*slot);
+        auto taken = static_cast<E&&>(*slot);
         slot->~E();
         this->elementCount--;
         return taken;
@@ -277,7 +277,7 @@ public:
         }
 
         // Move the front value out.
-        E taken = static_cast<E&&>(*this->elementAt(0));
+        auto taken = static_cast<E&&>(*this->elementAt(0));
 
         // Slide the later elements one slot toward the front.
         for (size_t index = 0; index + 1 < this->elementCount; index++)

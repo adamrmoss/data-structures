@@ -94,7 +94,7 @@ public:
         ArrayList<E> values;
 
         // Copy each value.
-        for (const E& value : *this)
+        for (const auto& value : *this)
         {
             values.push(value);
         }
@@ -152,7 +152,7 @@ public:
     /// @return The start of the walk. Equal to end when the set is empty.
     Iterator begin()
     {
-        const HashTable<E, Number<int>>& table = this->entries;
+        const auto& table = this->entries;
         return Iterator(table.begin());
     }
 
@@ -160,7 +160,7 @@ public:
     /// @return The end of the walk.
     Iterator end()
     {
-        const HashTable<E, Number<int>>& table = this->entries;
+        const auto& table = this->entries;
         return Iterator(table.end());
     }
 
