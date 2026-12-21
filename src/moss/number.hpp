@@ -3,6 +3,7 @@
 #include <stddef.h>
 
 #include <moss/comparable.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -62,6 +63,13 @@ public:
     size_t hash() const
     {
         return static_cast<size_t>(this->numericValue);
+    }
+
+    /// Return this number formatted as text.
+    /// @return The formatted number.
+    String toString() const
+    {
+        return String::of(this->numericValue);
     }
 };
 

@@ -73,8 +73,11 @@ if(BUILD_TESTING)
         test/hash-set-tests.cpp
         test/hash-table-tests.cpp
         test/heap-tests.cpp
+        test/input-tests.cpp
         test/linked-list-tests.cpp
         test/number-tests.cpp
+        test/object-tests.cpp
+        test/output-tests.cpp
         test/string-tests.cpp
         test/tree-set-tests.cpp
     )

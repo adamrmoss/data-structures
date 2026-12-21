@@ -245,6 +245,10 @@ public:
     {
         return static_cast<size_t>(this->codePointValue);
     }
+
+    /// Return this code point as a one-character string.
+    /// @return The UTF-8 text for this character.
+    String toString() const;
 };
 
 }

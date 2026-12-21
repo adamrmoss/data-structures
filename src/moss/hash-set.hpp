@@ -6,7 +6,10 @@
 #include <moss/exception.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
+#include <moss/object.hpp>
 #include <moss/set.hpp>
+#include <moss/string.hpp>
+#include <moss/text.hpp>
 
 namespace moss
 {
@@ -14,7 +17,7 @@ namespace moss
 /// Hash set. Membership uses a hash table keyed by the value.
 /// @tparam E Element type. Supplies hash and equality.
 template <typename E>
-class HashSet : public Set<E>
+class HashSet : public Set<E>, public Object<HashSet<E>>
 {
 private:
     HashTable<E, Number<int>> entries;
@@ -176,6 +179,44 @@ public:
     Iterator end() const
     {
         return Iterator(this->entries.end());
+    }
+
+    /// Report whether both sets hold the same values.
+    /// @param other Set to compare.
+    /// @return True when both sets have identical membership.
+    bool equals(const HashSet<E>& other) const
+    {
+        return this->entries.equals(other.entries);
+    }
+
+    /// Hash this set from its values, independent of bucket order.
+    /// @return The combined value hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each value hash so the result depends only on membership.
+        for (const auto& value : *this)
+        {
+            hashed += Object<HashSet<E>>::hashOf(value);
+        }
+
+        return hashed;
+    }
+
+    /// Format this set as "{a, b, c}".
+    /// @return The formatted set text.
+    String toString() const
+    {
+        // Format each value and join with ", " inside braces.
+        ArrayList<String> parts;
+
+        for (const auto& value : *this)
+        {
+            parts.push(String::of(value));
+        }
+
+        return String("{") + joinStrings(parts, String(", ")) + String("}");
     }
 };
 

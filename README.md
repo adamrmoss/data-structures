@@ -17,10 +17,11 @@ Abstract bases own the shared contract:
 
 | Base | Role |
 |---|---|
+| `Object<O>` | Identity and text. The subclass supplies `equals`, `hash`, and `toString` |
+| `Comparable<O>` | Ordering. Inherits `Object<O>` and derives `equals` from `compareTo` |
 | `List<E>` | Ordered elements. `push`, `pop`, `unshift`, `shift`, `operator[]`, `count`, `isEmpty` |
 | `Set<E>` | Distinct values. `add`, `remove`, `contains`, `toList`, `count`, `isEmpty` |
 | `Dictionary<K, V>` | Keys mapped to values. `operator[]`, `remove`, `contains`, `toList`, `count`, `isEmpty` |
-| `Comparable<C>` | Ordering and `hash`. The subclass supplies `compareTo` and `hash` |
 
 Concrete types:
 
@@ -37,7 +38,9 @@ Concrete types:
 | `Character` | `moss/character.hpp` | One Unicode code point. `decode` reads UTF-8, `encode` writes UTF-8 |
 | `Number<N>` | `moss/number.hpp` | Boxed primitive such as `int` or `double` |
 | `Pair<K, V>` | `moss/pair.hpp` | Key and value stored together |
-| `Exception` | `moss/exception.hpp` | Failed operation. `message()` is a string literal |
+| `Exception` | `moss/exception.hpp` | Failed operation. `message()` is a string literal, `toString()` returns it as `String` |
+| `Input` | `moss/input.hpp` | Byte and line input stream over `stdio.h` or memory |
+| `Output` | `moss/output.hpp` | Byte and text output stream over `stdio.h` or memory. `<<` writes `toString()` |
 
 `HashTable` and `HashSet` keys supply `hash()` and `operator==`. `BinarySearchTree` and `TreeSet` keys supply `compareTo`. `Number`, `Character`, and `String` already do both.
 

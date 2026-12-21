@@ -4,6 +4,8 @@
 
 #include <moss/array-list.hpp>
 #include <moss/exception.hpp>
+#include <moss/object.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -11,7 +13,7 @@ namespace moss
 /// Min-heap. The lowest value sits at the root, and equal values stay in the heap.
 /// @tparam E Element type. Supplies compareTo.
 template <typename E>
-class Heap
+class Heap : public Object<Heap<E>>
 {
 private:
     ArrayList<E> values;
@@ -178,6 +180,28 @@ public:
     bool isEmpty() const
     {
         return this->values.isEmpty();
+    }
+
+    /// Report whether both heaps hold equal values in the same internal array order.
+    /// @param other Heap to compare.
+    /// @return True when the underlying arrays are equal.
+    bool equals(const Heap<E>& other) const
+    {
+        return this->values.equals(other.values);
+    }
+
+    /// Hash this heap from its internal array.
+    /// @return The hash of the underlying array.
+    size_t hash() const
+    {
+        return this->values.hash();
+    }
+
+    /// Format this heap in internal array order as "[a, b, c]".
+    /// @return The formatted heap text.
+    String toString() const
+    {
+        return this->values.toString();
     }
 };
 

@@ -5,7 +5,10 @@
 #include <moss/array-list.hpp>
 #include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
+#include <moss/object.hpp>
 #include <moss/pair.hpp>
+#include <moss/string.hpp>
+#include <moss/text.hpp>
 
 namespace moss
 {
@@ -14,7 +17,7 @@ namespace moss
 /// @tparam K Key type. Supplies compareTo.
 /// @tparam V Value type. Default-constructed for a missing key.
 template <typename K, typename V>
-class BinarySearchTree : public Dictionary<K, V>
+class BinarySearchTree : public Dictionary<K, V>, public Object<BinarySearchTree<K, V>>
 {
 private:
     // One entry, its children, its parent, and the height of this subtree.
@@ -616,6 +619,59 @@ public:
     ConstIterator end() const
     {
         return ConstIterator(this, nullptr);
+    }
+
+    /// Report whether both trees hold the same key-value pairs.
+    /// @param other Tree to compare.
+    /// @return True when both trees have the same count and identical entries.
+    bool equals(const BinarySearchTree<K, V>& other) const
+    {
+        // Reject trees with different entry counts.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Verify every key maps to an equal value in other.
+        for (const auto& entry : *this)
+        {
+            if (!other.contains(entry.key) || !(other[entry.key] == entry.value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this tree from its entries, independent of tree shape.
+    /// @return The combined entry hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each entry hash so the result depends only on the stored pairs.
+        for (const auto& entry : *this)
+        {
+            hashed += Object<BinarySearchTree<K, V>>::hashOf(entry);
+        }
+
+        return hashed;
+    }
+
+    /// Format this tree in key order as "{key: value, ...}".
+    /// @return The formatted dictionary text.
+    String toString() const
+    {
+        // Format each entry as "key: value" and join with ", " inside braces.
+        ArrayList<String> parts;
+
+        for (const auto& entry : *this)
+        {
+            parts.push(String::of(entry.key) + String(": ") + String::of(entry.value));
+        }
+
+        return String("{") + joinStrings(parts, String(", ")) + String("}");
     }
 };
 

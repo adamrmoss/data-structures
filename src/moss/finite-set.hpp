@@ -8,13 +8,16 @@
 #include <moss/array-list.hpp>
 #include <moss/exception.hpp>
 #include <moss/number.hpp>
+#include <moss/object.hpp>
+#include <moss/string.hpp>
+#include <moss/text.hpp>
 #include <moss/tree-set.hpp>
 
 namespace moss
 {
 
 /// Finite subset of `{0, 1, …, n-1}`. Flags live in native `size_t` words.
-class FiniteSet
+class FiniteSet : public Object<FiniteSet>
 {
 private:
     // Bits in one native word.
@@ -463,6 +466,59 @@ public:
     Iterator end() const
     {
         return Iterator(this, this->universeSize);
+    }
+
+    /// Report whether both sets hold the same present indices.
+    /// @param other Set to compare.
+    /// @return True when both sets have the same count and identical membership.
+    bool equals(const FiniteSet& other) const
+    {
+        // Reject sets with different element counts.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Verify every present index exists in other.
+        for (auto index : *this)
+        {
+            if (index >= other.universeSize || !other.holds(index))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this set from its present indices, independent of universe size.
+    /// @return The combined index hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each present index hash so the result depends only on membership.
+        for (auto index : *this)
+        {
+            hashed += Object<FiniteSet>::hashOf(index);
+        }
+
+        return hashed;
+    }
+
+    /// Format this set as "{0, 2}".
+    /// @return The formatted set text.
+    String toString() const
+    {
+        // Format each present index and join with ", " inside braces.
+        ArrayList<String> parts;
+
+        for (auto index : *this)
+        {
+            parts.push(String::of(index));
+        }
+
+        return String("{") + joinStrings(parts, String(", ")) + String("}");
     }
 };
 

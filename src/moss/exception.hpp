@@ -3,6 +3,8 @@
 namespace moss
 {
 
+class String;
+
 /// Report a failed operation to the caller.
 /// The message is a string literal that outlives this object. A `String` type will own that text once it exists.
 class Exception
@@ -24,6 +26,10 @@ public:
     {
         return this->messageText;
     }
+
+    /// Return the stored message as a String.
+    /// @return The message text.
+    String toString() const;
 };
 
 }

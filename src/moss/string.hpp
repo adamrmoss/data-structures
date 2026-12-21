@@ -3,12 +3,13 @@
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
-#include <moss/array-list.hpp>
 #include <moss/character.hpp>
 #include <moss/comparable.hpp>
 #include <moss/exception.hpp>
+#include <moss/pair.hpp>
 
 namespace moss
 {
@@ -275,9 +276,9 @@ public:
             throw Exception("text");
         }
 
-        // Measure the C string, then decode each code point into a list.
+        // Measure the C string, then validate and count its UTF-8 code points.
         size_t bytesSeen = strlen(text);
-        ArrayList<Character> decoded;
+        size_t charactersSeen = 0;
         const char* cursor = text;
 
         while (*cursor != '\0')
@@ -290,37 +291,29 @@ public:
                 throw Exception("text");
             }
 
-            decoded.push(Character(codePoint));
+            charactersSeen++;
             cursor += length;
         }
 
-        // Own a copy of the validated C string, then copy the decoded characters.
+        // Own a copy of the validated C string, then decode each code point into the character array.
         auto copiedBytes = new char[bytesSeen + 1];
         strcpy(copiedBytes, text);
-        Character* copiedCharacters = nullptr;
+        Character* copiedCharacters = String::allocateCharacters(copiedBytes, charactersSeen);
 
-        try
-        {
-            if (decoded.count() > 0)
-            {
-                copiedCharacters = new Character[decoded.count()];
-            }
-        }
-        catch (...)
-        {
-            delete[] copiedBytes;
-            throw;
-        }
+        cursor = text;
 
-        for (size_t index = 0; index < decoded.count(); index++)
+        for (size_t index = 0; index < charactersSeen; index++)
         {
-            copiedCharacters[index] = decoded[index];
+            char32_t codePoint = 0;
+            size_t length = Character::decode(cursor, &codePoint);
+            copiedCharacters[index] = Character(codePoint);
+            cursor += length;
         }
 
         this->bytes = copiedBytes;
         this->characters = copiedCharacters;
         this->byteCount = bytesSeen;
-        this->characterCount = decoded.count();
+        this->characterCount = charactersSeen;
     }
 
     /// Release the owned bytes and characters.
@@ -458,6 +451,171 @@ public:
         }
 
         return hashed;
+    }
+
+    /// Return this text.
+    /// @return A copy of this string.
+    String toString() const
+    {
+        return *this;
+    }
+
+    /// Convert a string to text.
+    /// @param value String to return.
+    /// @return A copy of value.
+    static String of(const String& value)
+    {
+        return value;
+    }
+
+    /// Convert a character to a one-character string.
+    /// @param value Character to convert.
+    /// @return A string holding value.
+    static String of(const Character& value)
+    {
+        return String(&value, static_cast<size_t>(1));
+    }
+
+    /// Convert a C string to a String.
+    /// @param value Null-terminated UTF-8 bytes.
+    /// @return The constructed string.
+    static String of(const char* value)
+    {
+        return String(value);
+    }
+
+    /// Convert a boolean to text.
+    /// @param value Boolean to convert.
+    /// @return "true" or "false".
+    static String of(bool value)
+    {
+        return String(value ? "true" : "false");
+    }
+
+    /// Convert an ASCII character to text.
+    /// @param value Character byte to convert.
+    /// @return A one-character string.
+    static String of(char value)
+    {
+        auto character = Character(static_cast<unsigned char>(value));
+        return String(&character, static_cast<size_t>(1));
+    }
+
+    /// Convert a signed integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(int value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%d", value);
+        return String(buffer);
+    }
+
+    /// Convert a signed long integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(long value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%ld", value);
+        return String(buffer);
+    }
+
+    /// Convert a signed long long integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(long long value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%lld", value);
+        return String(buffer);
+    }
+
+    /// Convert an unsigned integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(unsigned int value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%u", value);
+        return String(buffer);
+    }
+
+    /// Convert an unsigned long integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(unsigned long value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%lu", value);
+        return String(buffer);
+    }
+
+    /// Convert an unsigned long long integer to decimal text.
+    /// @param value Integer to format.
+    /// @return The formatted text.
+    static String of(unsigned long long value)
+    {
+        // Format the integer into a stack buffer.
+        char buffer[32];
+        snprintf(buffer, sizeof(buffer), "%llu", value);
+        return String(buffer);
+    }
+
+    /// Convert a float to decimal text.
+    /// @param value Number to format.
+    /// @return The formatted text.
+    static String of(float value)
+    {
+        // Format the number into a stack buffer.
+        char buffer[64];
+        snprintf(buffer, sizeof(buffer), "%g", static_cast<double>(value));
+        return String(buffer);
+    }
+
+    /// Convert a double to decimal text.
+    /// @param value Number to format.
+    /// @return The formatted text.
+    static String of(double value)
+    {
+        // Format the number into a stack buffer.
+        char buffer[64];
+        snprintf(buffer, sizeof(buffer), "%g", value);
+        return String(buffer);
+    }
+
+    /// Convert an Exception to text.
+    /// @param value Exception to format.
+    /// @return The exception message.
+    static String of(const Exception& value)
+    {
+        return String(value.message());
+    }
+
+    /// Convert any Object to text via its toString method.
+    /// @tparam O Concrete Object type.
+    /// @param value Object to format.
+    /// @return The text returned by value.toString().
+    template <typename O>
+    static String of(const Object<O>& value)
+    {
+        return value.toString();
+    }
+
+    /// Convert a Pair to text as "(key, value)".
+    /// @tparam K Key type.
+    /// @tparam V Value type.
+    /// @param value Pair to format.
+    /// @return The formatted pair.
+    template <typename K, typename V>
+    static String of(const Pair<K, V>& value)
+    {
+        return String("(") + String::of(value.key) + String(", ") + String::of(value.value) + String(")");
     }
 
     /// Report whether this text begins with prefix.
@@ -709,130 +867,6 @@ public:
         return *this;
     }
 
-    /// Join parts with delimiter between them.
-    /// @param parts Texts to join, in order.
-    /// @param delimiter Text placed between parts.
-    /// @return The joined text. Empty when parts is empty.
-    static String join(const List<String>& parts, const String& delimiter)
-    {
-        // Return an empty text when the list is empty.
-        if (parts.count() == 0)
-        {
-            return String::empty();
-        }
-
-        // Return the only part unchanged.
-        if (parts.count() == 1)
-        {
-            return parts[0];
-        }
-
-        // Sum the bytes and characters, including a delimiter between parts.
-        size_t joinedByteCount = 0;
-        size_t joinedCharacterCount = 0;
-
-        for (size_t index = 0; index < parts.count(); index++)
-        {
-            if (index > 0)
-            {
-                joinedByteCount = String::added(joinedByteCount, delimiter.byteCount);
-                joinedCharacterCount = String::added(joinedCharacterCount, delimiter.characterCount);
-            }
-
-            joinedByteCount = String::added(joinedByteCount, parts[index].byteCount);
-            joinedCharacterCount = String::added(joinedCharacterCount, parts[index].characterCount);
-        }
-
-        // Own the combined buffers, then copy each part and the delimiters between them.
-        char* ownedBytes = new char[joinedByteCount + 1];
-        Character* ownedCharacters = nullptr;
-
-        try
-        {
-            if (joinedCharacterCount > 0)
-            {
-                ownedCharacters = new Character[joinedCharacterCount];
-            }
-        }
-        catch (...)
-        {
-            delete[] ownedBytes;
-            throw;
-        }
-
-        size_t byteOffset = 0;
-        size_t characterOffset = 0;
-
-        for (size_t index = 0; index < parts.count(); index++)
-        {
-            if (index > 0)
-            {
-                String::place(ownedBytes, ownedCharacters, byteOffset, characterOffset, delimiter);
-                byteOffset += delimiter.byteCount;
-                characterOffset += delimiter.characterCount;
-            }
-
-            String::place(ownedBytes, ownedCharacters, byteOffset, characterOffset, parts[index]);
-            byteOffset += parts[index].byteCount;
-            characterOffset += parts[index].characterCount;
-        }
-
-        ownedBytes[joinedByteCount] = '\0';
-        return String(ownedBytes, ownedCharacters, joinedByteCount, joinedCharacterCount);
-    }
-
-    /// Split this text on delimiter.
-    /// @param delimiter Literal text that separates pieces.
-    /// @return The pieces. A delimiter at either end yields an empty piece. An empty delimiter yields one piece per character.
-    ArrayList<String> split(const String& delimiter) const
-    {
-        ArrayList<String> pieces;
-
-        // Yield one piece per character when the delimiter is empty.
-        if (delimiter.characterCount == 0)
-        {
-            for (size_t index = 0; index < this->characterCount; index++)
-            {
-                pieces.push(String(this->characters + index, static_cast<size_t>(1)));
-            }
-
-            return pieces;
-        }
-
-        // Walk the stored characters and keep the byte offset of each piece.
-        size_t start = 0;
-        size_t byteStart = 0;
-        size_t byteOffset = 0;
-        size_t index = 0;
-
-        while (index < this->characterCount)
-        {
-            size_t remaining = this->characterCount - index;
-
-            if (remaining >= delimiter.characterCount && this->matchesAt(index, delimiter))
-            {
-                pieces.push(this->slice(start, index, byteStart, byteOffset));
-
-                for (size_t step = 0; step < delimiter.characterCount; step++)
-                {
-                    byteOffset = String::added(byteOffset, this->characters[index].encode().length);
-                    index++;
-                }
-
-                start = index;
-                byteStart = byteOffset;
-                continue;
-            }
-
-            byteOffset = String::added(byteOffset, this->characters[index].encode().length);
-            index++;
-        }
-
-        // Keep the tail after the last delimiter, including a trailing empty piece.
-        pieces.push(this->slice(start, this->characterCount, byteStart, byteOffset));
-        return pieces;
-    }
-
     /// Return a string that is left followed by right.
     /// @param left Text that comes first.
     /// @param right Text that comes second.
@@ -969,5 +1003,21 @@ public:
         return Iterator(this->characters + this->characterCount);
     }
 };
+
+template <typename O>
+inline String Object<O>::toString() const
+{
+    return this->self()->toString();
+}
+
+inline String Character::toString() const
+{
+    return String::of(*this);
+}
+
+inline String Exception::toString() const
+{
+    return String(this->messageText);
+}
 
 }

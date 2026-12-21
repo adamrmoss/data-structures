@@ -6,7 +6,10 @@
 #include <moss/binary-search-tree.hpp>
 #include <moss/exception.hpp>
 #include <moss/number.hpp>
+#include <moss/object.hpp>
 #include <moss/set.hpp>
+#include <moss/string.hpp>
+#include <moss/text.hpp>
 
 namespace moss
 {
@@ -14,7 +17,7 @@ namespace moss
 /// Tree set. Values stay ordered in a binary search tree.
 /// @tparam E Element type. Supplies compareTo.
 template <typename E>
-class TreeSet : public Set<E>
+class TreeSet : public Set<E>, public Object<TreeSet<E>>
 {
 private:
     BinarySearchTree<E, Number<int>> entries;
@@ -176,6 +179,44 @@ public:
     Iterator end() const
     {
         return Iterator(this->entries.end());
+    }
+
+    /// Report whether both sets hold the same values.
+    /// @param other Set to compare.
+    /// @return True when both sets have identical membership.
+    bool equals(const TreeSet<E>& other) const
+    {
+        return this->entries.equals(other.entries);
+    }
+
+    /// Hash this set from its values, independent of tree shape.
+    /// @return The combined value hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each value hash so the result depends only on membership.
+        for (const auto& value : *this)
+        {
+            hashed += Object<TreeSet<E>>::hashOf(value);
+        }
+
+        return hashed;
+    }
+
+    /// Format this set in sorted order as "{a, b, c}".
+    /// @return The formatted set text.
+    String toString() const
+    {
+        // Format each value and join with ", " inside braces.
+        ArrayList<String> parts;
+
+        for (const auto& value : *this)
+        {
+            parts.push(String::of(value));
+        }
+
+        return String("{") + joinStrings(parts, String(", ")) + String("}");
     }
 };
 

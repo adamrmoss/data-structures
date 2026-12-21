@@ -2,6 +2,7 @@
 
 #include <moss/linked-list.hpp>
 #include <moss/string.hpp>
+#include <moss/text.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -528,25 +529,25 @@ TEST_F(StringTests, JoinInsertsTheDelimiterBetweenParts)
     parts.push(String(""));
     parts.push(String("b"));
 
-    expectText(String::join(parts, String(",")), "a,,b");
+    expectText(joinStrings(parts, String(",")), "a,,b");
 
     ArrayList<String> none;
-    EXPECT_TRUE(String::join(none, String(",")).isEmpty());
+    EXPECT_TRUE(joinStrings(none, String(",")).isEmpty());
 
     ArrayList<String> one;
     one.push(String("only"));
-    expectText(String::join(one, String(",")), "only");
+    expectText(joinStrings(one, String(",")), "only");
 
     ArrayList<String> glued;
     glued.push(String("A"));
     glued.push(String("\xF0\x9F\x98\x80"));
-    expectText(String::join(glued, String("")), "A\xF0\x9F\x98\x80");
-    EXPECT_EQ(String::join(glued, String("\xE2\x98\x83")).characterAt(1).codePoint(), 0x2603);
+    expectText(joinStrings(glued, String("")), "A\xF0\x9F\x98\x80");
+    EXPECT_EQ(joinStrings(glued, String("\xE2\x98\x83")).characterAt(1).codePoint(), 0x2603);
 
     LinkedList<String> linked;
     linked.push(String("a"));
     linked.push(String("b"));
-    expectText(String::join(linked, String("-")), "a-b");
+    expectText(joinStrings(linked, String("-")), "a-b");
 }
 
 TEST_F(StringTests, SplitBreaksOnADelimiter)
@@ -561,30 +562,30 @@ TEST_F(StringTests, SplitBreaksOnADelimiter)
     const char* emptyPiece[] = {""};
     const char* aroundSnowman[] = {"A", "B"};
 
-    expectParts(String("a,b,c").split(String(",")), csv, 3);
-    expectParts(String("a,b,").split(String(",")), trailing, 3);
-    expectParts(String(",a").split(String(",")), leading, 2);
-    expectParts(String("a,,b").split(String(",")), gaps, 3);
-    expectParts(String("a").split(String("a")), halves, 2);
-    expectParts(String("aaa").split(String("aa")), overlap, 2);
-    expectParts(String("abc").split(String(",")), whole, 1);
-    expectParts(String("").split(String(",")), emptyPiece, 1);
-    expectParts(String("A\xE2\x98\x83" "B").split(String("\xE2\x98\x83")), aroundSnowman, 2);
+    expectParts(splitString(String("a,b,c"), String(",")), csv, 3);
+    expectParts(splitString(String("a,b,"), String(",")), trailing, 3);
+    expectParts(splitString(String(",a"), String(",")), leading, 2);
+    expectParts(splitString(String("a,,b"), String(",")), gaps, 3);
+    expectParts(splitString(String("a"), String("a")), halves, 2);
+    expectParts(splitString(String("aaa"), String("aa")), overlap, 2);
+    expectParts(splitString(String("abc"), String(",")), whole, 1);
+    expectParts(splitString(String(""), String(",")), emptyPiece, 1);
+    expectParts(splitString(String("A\xE2\x98\x83" "B"), String("\xE2\x98\x83")), aroundSnowman, 2);
 
     String text = "a,b";
-    text.split(String(","));
+    splitString(text, String(","));
     expectText(text, "a,b");
 }
 
 TEST_F(StringTests, SplitOnAnEmptyDelimiterYieldsCharacters)
 {
-    auto pieces = this->text.split(String(""));
+    auto pieces = splitString(this->text, String(""));
 
     ASSERT_EQ(pieces.count(), 3);
     EXPECT_EQ(pieces[0].characterAt(0).codePoint(), 0x41);
     EXPECT_EQ(pieces[1].characterAt(0).codePoint(), 0x2603);
     EXPECT_EQ(pieces[2].characterAt(0).codePoint(), 0x1F600);
-    EXPECT_EQ(String("").split(String("")).count(), 0);
+    EXPECT_EQ(splitString(String(""), String("")).count(), 0);
 }
 
 TEST_F(StringTests, JoinOfSplitRebuildsTheText)
@@ -592,8 +593,8 @@ TEST_F(StringTests, JoinOfSplitRebuildsTheText)
     String csv = "a,b,";
     String words = "A\xE2\x98\x83" "B";
 
-    expectText(String::join(csv.split(String(",")), String(",")), "a,b,");
-    expectText(String::join(words.split(String("\xE2\x98\x83")), String("\xE2\x98\x83")), "A\xE2\x98\x83" "B");
-    expectText(String::join(this->text.split(String("")), String("")), "A\xE2\x98\x83\xF0\x9F\x98\x80");
-    expectText(String::join(String("").split(String(",")), String(",")), "");
+    expectText(joinStrings(splitString(csv, String(",")), String(",")), "a,b,");
+    expectText(joinStrings(splitString(words, String("\xE2\x98\x83")), String("\xE2\x98\x83")), "A\xE2\x98\x83" "B");
+    expectText(joinStrings(splitString(this->text, String("")), String("")), "A\xE2\x98\x83\xF0\x9F\x98\x80");
+    expectText(joinStrings(splitString(String(""), String(",")), String(",")), "");
 }

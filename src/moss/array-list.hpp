@@ -5,6 +5,8 @@
 
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
+#include <moss/object.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -12,7 +14,7 @@ namespace moss
 /// Contiguous list. Capacity starts empty, grows to 4, then doubles.
 /// @tparam E Element type. Copied in and moved out.
 template <typename E>
-class ArrayList : public List<E>
+class ArrayList : public List<E>, public Object<ArrayList<E>>
 {
 private:
     // Bytes for one element, aligned as E. Live slots are constructed. Spare slots are not.
@@ -454,6 +456,67 @@ public:
         }
 
         return ConstIterator(this->elementAt(0) + this->elementCount);
+    }
+
+    /// Report whether both lists hold equal elements in the same order.
+    /// @param other List to compare.
+    /// @return True when both lists have the same count and equal elements at each index.
+    bool equals(const ArrayList<E>& other) const
+    {
+        // Reject lists of different lengths.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Compare each element in order.
+        for (size_t index = 0; index < this->elementCount; index++)
+        {
+            if (!(*this->elementAt(index) == *other.elementAt(index)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this list from its elements in order.
+    /// @return The combined element hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Mix each element hash in order.
+        for (const auto& value : *this)
+        {
+            hashed = hashed * 31 + Object<ArrayList<E>>::hashOf(value);
+        }
+
+        return hashed;
+    }
+
+    /// Format this list as "[a, b, c]".
+    /// @return The formatted list text.
+    String toString() const
+    {
+        // Format each element separated by ", " inside brackets.
+        String result = "[";
+        bool first = true;
+
+        for (const auto& value : *this)
+        {
+            if (!first)
+            {
+                result += String(", ");
+            }
+
+            result += String::of(value);
+            first = false;
+        }
+
+        result += String("]");
+        return result;
     }
 };
 
