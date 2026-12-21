@@ -83,9 +83,9 @@ public:
     /// @param rows Row count.
     /// @param columns Column count.
     Grid(size_t rows, size_t columns)
-        : cells(nullptr)
-        , rowCount(0)
-        , columnCount(0)
+        : cells(nullptr),
+          rowCount(0),
+          columnCount(0)
     {
         this->allocate(rows, columns);
     }
@@ -99,9 +99,9 @@ public:
     /// Copy the cells from other.
     /// @param other Grid to copy.
     Grid(const Grid& other)
-        : cells(nullptr)
-        , rowCount(0)
-        , columnCount(0)
+        : cells(nullptr),
+          rowCount(0),
+          columnCount(0)
     {
         this->copyFrom(other);
     }
@@ -130,9 +130,9 @@ public:
     /// Take the matrix from other and leave other empty.
     /// @param other Grid to take.
     Grid(Grid&& other)
-        : cells(other.cells)
-        , rowCount(other.rowCount)
-        , columnCount(other.columnCount)
+        : cells(other.cells),
+          rowCount(other.rowCount),
+          columnCount(other.columnCount)
     {
         // Leave the source holding no matrix.
         other.leaveEmpty();
@@ -224,9 +224,9 @@ public:
         size_t column;
 
         Iterator(Grid* grid, size_t row, size_t column)
-            : grid(grid)
-            , row(row)
-            , column(column)
+            : grid(grid),
+              row(row),
+              column(column)
         {
         }
 
@@ -275,9 +275,9 @@ public:
         size_t column;
 
         ConstIterator(const Grid* grid, size_t row, size_t column)
-            : grid(grid)
-            , row(row)
-            , column(column)
+            : grid(grid),
+              row(row),
+              column(column)
         {
         }
 
