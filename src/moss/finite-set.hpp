@@ -149,47 +149,6 @@ private:
     }
 
 public:
-    /// A position in a FiniteSet, used to walk present indices in order.
-    class Iterator
-    {
-    private:
-        friend class FiniteSet;
-
-        const FiniteSet* set;
-        size_t index;
-
-        Iterator(const FiniteSet* set, size_t index)
-            : set(set)
-            , index(index)
-        {
-        }
-
-    public:
-        /// Read the index at this position.
-        /// @return The index.
-        size_t operator*() const
-        {
-            return this->index;
-        }
-
-        /// Advance to the next present index.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Move to the next present index, or to the end of the universe.
-            this->index = this->set->nextPresent(this->index + 1);
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->index != other.index;
-        }
-    };
-
     /// Construct an empty subset of `{0, 1, …, universe-1}`.
     /// @param universe Count of indices in the universe.
     explicit FiniteSet(size_t universe)
@@ -450,6 +409,47 @@ public:
         result.elementCount = this->universeSize - this->elementCount;
         return result;
     }
+
+    /// A position in a FiniteSet, used to walk present indices in order.
+    class Iterator
+    {
+    private:
+        friend class FiniteSet;
+
+        const FiniteSet* set;
+        size_t index;
+
+        Iterator(const FiniteSet* set, size_t index)
+            : set(set)
+            , index(index)
+        {
+        }
+
+    public:
+        /// Read the index at this position.
+        /// @return The index.
+        size_t operator*() const
+        {
+            return this->index;
+        }
+
+        /// Advance to the next present index.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Move to the next present index, or to the end of the universe.
+            this->index = this->set->nextPresent(this->index + 1);
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->index != other.index;
+        }
+    };
 
     /// Return the position of the first present index.
     /// @return The start of the walk. Equal to end when the set is empty.

@@ -152,142 +152,6 @@ private:
     }
 
 public:
-    /// A position in a HashTable, used to walk entries.
-    class Iterator
-    {
-    private:
-        friend class HashTable;
-
-        HashTable* table;
-        size_t bucket;
-        Node* node;
-
-        Iterator(HashTable* table, size_t bucket, Node* node)
-            : table(table),
-              bucket(bucket),
-              node(node)
-        {
-            this->settle();
-        }
-
-        void settle()
-        {
-            // Walk forward to the next live node.
-            while (this->table != nullptr && this->node == nullptr && this->bucket < this->table->bucketCount)
-            {
-                this->node = this->table->buckets[this->bucket];
-
-                if (this->node == nullptr)
-                {
-                    this->bucket++;
-                }
-            }
-        }
-
-    public:
-        /// Read the entry at this position.
-        /// @return The entry.
-        Pair<K, V>& operator*() const
-        {
-            return this->node->entry;
-        }
-
-        /// Advance to the next entry.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Step to the next node in this chain, then settle on a live entry.
-            if (this->node != nullptr)
-            {
-                this->node = this->node->next;
-
-                if (this->node == nullptr)
-                {
-                    this->bucket++;
-                }
-            }
-
-            this->settle();
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->node != other.node;
-        }
-    };
-
-    /// A position in a const HashTable, used to walk entries.
-    class ConstIterator
-    {
-    private:
-        friend class HashTable;
-
-        const HashTable* table;
-        size_t bucket;
-        const Node* node;
-
-        ConstIterator(const HashTable* table, size_t bucket, const Node* node)
-            : table(table),
-              bucket(bucket),
-              node(node)
-        {
-            this->settle();
-        }
-
-        void settle()
-        {
-            // Walk forward to the next live node.
-            while (this->table != nullptr && this->node == nullptr && this->bucket < this->table->bucketCount)
-            {
-                this->node = this->table->buckets[this->bucket];
-
-                if (this->node == nullptr)
-                {
-                    this->bucket++;
-                }
-            }
-        }
-
-    public:
-        /// Read the entry at this position.
-        /// @return The entry.
-        const Pair<K, V>& operator*() const
-        {
-            return this->node->entry;
-        }
-
-        /// Advance to the next entry.
-        /// @return This iterator.
-        ConstIterator& operator++()
-        {
-            // Step to the next node in this chain, then settle on a live entry.
-            if (this->node != nullptr)
-            {
-                this->node = this->node->next;
-
-                if (this->node == nullptr)
-                {
-                    this->bucket++;
-                }
-            }
-
-            this->settle();
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const ConstIterator& other) const
-        {
-            return this->node != other.node;
-        }
-    };
-
     /// Construct an empty table.
     HashTable()
         : buckets(nullptr),
@@ -476,6 +340,142 @@ public:
     {
         return this->elementCount;
     }
+
+    /// A position in a HashTable, used to walk entries.
+    class Iterator
+    {
+    private:
+        friend class HashTable;
+
+        HashTable* table;
+        size_t bucket;
+        Node* node;
+
+        Iterator(HashTable* table, size_t bucket, Node* node)
+            : table(table),
+              bucket(bucket),
+              node(node)
+        {
+            this->settle();
+        }
+
+        void settle()
+        {
+            // Walk forward to the next live node.
+            while (this->table != nullptr && this->node == nullptr && this->bucket < this->table->bucketCount)
+            {
+                this->node = this->table->buckets[this->bucket];
+
+                if (this->node == nullptr)
+                {
+                    this->bucket++;
+                }
+            }
+        }
+
+    public:
+        /// Read the entry at this position.
+        /// @return The entry.
+        Pair<K, V>& operator*() const
+        {
+            return this->node->entry;
+        }
+
+        /// Advance to the next entry.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Step to the next node in this chain, then settle on a live entry.
+            if (this->node != nullptr)
+            {
+                this->node = this->node->next;
+
+                if (this->node == nullptr)
+                {
+                    this->bucket++;
+                }
+            }
+
+            this->settle();
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->node != other.node;
+        }
+    };
+
+    /// A position in a const HashTable, used to walk entries.
+    class ConstIterator
+    {
+    private:
+        friend class HashTable;
+
+        const HashTable* table;
+        size_t bucket;
+        const Node* node;
+
+        ConstIterator(const HashTable* table, size_t bucket, const Node* node)
+            : table(table),
+              bucket(bucket),
+              node(node)
+        {
+            this->settle();
+        }
+
+        void settle()
+        {
+            // Walk forward to the next live node.
+            while (this->table != nullptr && this->node == nullptr && this->bucket < this->table->bucketCount)
+            {
+                this->node = this->table->buckets[this->bucket];
+
+                if (this->node == nullptr)
+                {
+                    this->bucket++;
+                }
+            }
+        }
+
+    public:
+        /// Read the entry at this position.
+        /// @return The entry.
+        const Pair<K, V>& operator*() const
+        {
+            return this->node->entry;
+        }
+
+        /// Advance to the next entry.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Step to the next node in this chain, then settle on a live entry.
+            if (this->node != nullptr)
+            {
+                this->node = this->node->next;
+
+                if (this->node == nullptr)
+                {
+                    this->bucket++;
+                }
+            }
+
+            this->settle();
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->node != other.node;
+        }
+    };
 
     /// Return the position of the first entry.
     /// @return The start of the walk. Equal to end when the table is empty.

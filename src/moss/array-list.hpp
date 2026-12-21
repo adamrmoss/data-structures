@@ -94,84 +94,6 @@ private:
     }
 
 public:
-    /// A position in an ArrayList, used to walk elements.
-    class Iterator
-    {
-    private:
-        friend class ArrayList;
-
-        E* position;
-
-        Iterator(E* position)
-            : position(position)
-        {
-        }
-
-    public:
-        /// Read the element at this position.
-        /// @return The element.
-        E& operator*() const
-        {
-            return *this->position;
-        }
-
-        /// Advance to the next element.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Advance to the next stored element.
-            this->position++;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->position != other.position;
-        }
-    };
-
-    /// A position in a const ArrayList, used to walk elements.
-    class ConstIterator
-    {
-    private:
-        friend class ArrayList;
-
-        const E* position;
-
-        ConstIterator(const E* position)
-            : position(position)
-        {
-        }
-
-    public:
-        /// Read the element at this position.
-        /// @return The element.
-        const E& operator*() const
-        {
-            return *this->position;
-        }
-
-        /// Advance to the next element.
-        /// @return This iterator.
-        ConstIterator& operator++()
-        {
-            // Advance to the next stored element.
-            this->position++;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const ConstIterator& other) const
-        {
-            return this->position != other.position;
-        }
-    };
-
     /// Construct an empty list.
     ArrayList()
         : slots(nullptr),
@@ -403,6 +325,84 @@ public:
     {
         return this->elementCount;
     }
+
+    /// A position in an ArrayList, used to walk elements.
+    class Iterator
+    {
+    private:
+        friend class ArrayList;
+
+        E* position;
+
+        Iterator(E* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        E& operator*() const
+        {
+            return *this->position;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance to the next stored element.
+            this->position++;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
+    /// A position in a const ArrayList, used to walk elements.
+    class ConstIterator
+    {
+    private:
+        friend class ArrayList;
+
+        const E* position;
+
+        ConstIterator(const E* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        const E& operator*() const
+        {
+            return *this->position;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Advance to the next stored element.
+            this->position++;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
 
     /// Return the position of the first element.
     /// @return The start of the walk. Equal to end when the list is empty.

@@ -335,88 +335,6 @@ private:
     }
 
 public:
-    /// A position in a BinarySearchTree, used to walk entries in key order.
-    class Iterator
-    {
-    private:
-        friend class BinarySearchTree;
-
-        BinarySearchTree* tree;
-        Node* node;
-
-        Iterator(BinarySearchTree* tree, Node* node)
-            : tree(tree)
-            , node(node)
-        {
-        }
-
-    public:
-        /// Read the entry at this position.
-        /// @return The entry.
-        Pair<K, V>& operator*() const
-        {
-            return this->node->entry;
-        }
-
-        /// Advance to the next entry.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Move to the in-order successor.
-            this->node = this->tree->successor(this->node);
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->node != other.node;
-        }
-    };
-
-    /// A position in a const BinarySearchTree, used to walk entries in key order.
-    class ConstIterator
-    {
-    private:
-        friend class BinarySearchTree;
-
-        const BinarySearchTree* tree;
-        const Node* node;
-
-        ConstIterator(const BinarySearchTree* tree, const Node* node)
-            : tree(tree)
-            , node(node)
-        {
-        }
-
-    public:
-        /// Read the entry at this position.
-        /// @return The entry.
-        const Pair<K, V>& operator*() const
-        {
-            return this->node->entry;
-        }
-
-        /// Advance to the next entry.
-        /// @return This iterator.
-        ConstIterator& operator++()
-        {
-            // Move to the in-order successor.
-            this->node = this->tree->successor(const_cast<Node*>(this->node));
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const ConstIterator& other) const
-        {
-            return this->node != other.node;
-        }
-    };
-
     /// Construct an empty tree.
     BinarySearchTree()
         : root(nullptr)
@@ -589,6 +507,88 @@ public:
     {
         return this->elementCount;
     }
+
+    /// A position in a BinarySearchTree, used to walk entries in key order.
+    class Iterator
+    {
+    private:
+        friend class BinarySearchTree;
+
+        BinarySearchTree* tree;
+        Node* node;
+
+        Iterator(BinarySearchTree* tree, Node* node)
+            : tree(tree)
+            , node(node)
+        {
+        }
+
+    public:
+        /// Read the entry at this position.
+        /// @return The entry.
+        Pair<K, V>& operator*() const
+        {
+            return this->node->entry;
+        }
+
+        /// Advance to the next entry.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Move to the in-order successor.
+            this->node = this->tree->successor(this->node);
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->node != other.node;
+        }
+    };
+
+    /// A position in a const BinarySearchTree, used to walk entries in key order.
+    class ConstIterator
+    {
+    private:
+        friend class BinarySearchTree;
+
+        const BinarySearchTree* tree;
+        const Node* node;
+
+        ConstIterator(const BinarySearchTree* tree, const Node* node)
+            : tree(tree)
+            , node(node)
+        {
+        }
+
+    public:
+        /// Read the entry at this position.
+        /// @return The entry.
+        const Pair<K, V>& operator*() const
+        {
+            return this->node->entry;
+        }
+
+        /// Advance to the next entry.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Move to the in-order successor.
+            this->node = this->tree->successor(const_cast<Node*>(this->node));
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->node != other.node;
+        }
+    };
 
     /// Return the position of the first entry.
     /// @return The start of the walk. Equal to end when the tree is empty.
