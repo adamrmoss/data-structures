@@ -64,7 +64,7 @@ TEST_F(StringTests, CharacterAtReadsByIndex)
 
 TEST_F(StringTests, IteratorWalksEveryCharacter)
 {
-    String::Iterator cursor = this->text.begin();
+    auto cursor = this->text.begin();
 
     for (size_t index = 0; index < this->text.count(); index++)
     {
@@ -107,7 +107,7 @@ TEST_F(StringTests, RangeForWalksEveryCharacter)
 {
     size_t index = 0;
 
-    for (Character value : this->text)
+    for (auto value : this->text)
     {
         EXPECT_EQ(value.codePoint(), this->text.characterAt(index).codePoint());
         index++;
@@ -119,7 +119,7 @@ TEST_F(StringTests, RangeForWalksEveryCharacter)
 TEST_F(StringTests, CopyInitializationFromText)
 {
     String hello = "hello";
-    String copy = hello;
+    auto copy = hello;
 
     EXPECT_STREQ(hello.encode(), "hello");
     EXPECT_STREQ(copy.encode(), "hello");
@@ -127,7 +127,7 @@ TEST_F(StringTests, CopyInitializationFromText)
 
 TEST_F(StringTests, CopyMatchesAndIsSeparate)
 {
-    String copy = this->text;
+    auto copy = this->text;
 
     EXPECT_EQ(copy, this->text);
     EXPECT_EQ(copy.count(), this->text.count());
@@ -141,8 +141,8 @@ TEST_F(StringTests, CopyMatchesAndIsSeparate)
 
 TEST_F(StringTests, MoveLeavesTheSourceEmpty)
 {
-    String copy = this->text;
-    String taken = static_cast<String&&>(copy);
+    auto copy = this->text;
+    auto taken = static_cast<String&&>(copy);
 
     EXPECT_EQ(copy.count(), 0);
     EXPECT_STREQ(copy.encode(), "");
@@ -170,7 +170,7 @@ TEST_F(StringTests, AssignToSelfKeepsTheText)
 
 TEST_F(StringTests, MoveAssignLeavesTheSourceEmpty)
 {
-    String source = this->text;
+    auto source = this->text;
     String other = "app";
 
     other = static_cast<String&&>(source);
@@ -276,7 +276,7 @@ TEST_F(StringTests, IsEmptyFollowsTheCharacterCount)
 
 TEST_F(StringTests, CopyKeepsEachCharacterSeparate)
 {
-    String copy = this->text;
+    auto copy = this->text;
 
     EXPECT_EQ(copy.characterAt(0).codePoint(), 0x41);
     EXPECT_EQ(copy.characterAt(1).codePoint(), 0x2603);
@@ -290,8 +290,8 @@ TEST_F(StringTests, CopyKeepsEachCharacterSeparate)
 
 TEST_F(StringTests, MoveKeepsCharactersAndClearsTheSource)
 {
-    String copy = this->text;
-    String taken = static_cast<String&&>(copy);
+    auto copy = this->text;
+    auto taken = static_cast<String&&>(copy);
 
     EXPECT_EQ(taken.characterAt(1).codePoint(), 0x2603);
     EXPECT_TRUE(copy.isEmpty());
@@ -306,7 +306,7 @@ TEST_F(StringTests, MoveKeepsCharactersAndClearsTheSource)
 
 TEST_F(StringTests, MoveAssignKeepsCharactersAndClearsTheSource)
 {
-    String source = this->text;
+    auto source = this->text;
     String other = "app";
 
     other = static_cast<String&&>(source);
@@ -406,7 +406,7 @@ TEST_F(StringTests, ContainsReportsAMatch)
 TEST_F(StringTests, SubstringReturnsACharacterRange)
 {
     String word = "abcd";
-    String slice = this->text.substring(1, 2);
+    auto slice = this->text.substring(1, 2);
 
     expectText(word.substring(1, 3), "bc");
     expectText(word.substring(2), "cd");
@@ -578,7 +578,7 @@ TEST_F(StringTests, SplitBreaksOnADelimiter)
 
 TEST_F(StringTests, SplitOnAnEmptyDelimiterYieldsCharacters)
 {
-    ArrayList<String> pieces = this->text.split(String(""));
+    auto pieces = this->text.split(String(""));
 
     ASSERT_EQ(pieces.count(), 3);
     EXPECT_EQ(pieces[0].characterAt(0).codePoint(), 0x41);

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     data-structures
-    VERSION 1.1.2
+    VERSION 1.2.1
     DESCRIPTION "Header-only C++ data structures library"
     LANGUAGES CXX
 )
@@ -69,6 +69,7 @@ if(BUILD_TESTING)
         test/binary-search-tree-tests.cpp
         test/character-tests.cpp
         test/finite-set-tests.cpp
+        test/grid-tests.cpp
         test/hash-set-tests.cpp
         test/hash-table-tests.cpp
         test/heap-tests.cpp

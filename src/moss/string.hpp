@@ -149,7 +149,7 @@ private:
 
         for (size_t index = 0; index < count; index++)
         {
-            EncodedCharacter encoded = source[index].encode();
+            auto encoded = source[index].encode();
             memcpy(destination + offset, encoded.bytes, encoded.length);
             offset += encoded.length;
         }
@@ -255,45 +255,6 @@ private:
     }
 
 public:
-    /// A position in a String, used to walk Character values.
-    class Iterator
-    {
-    private:
-        friend class String;
-
-        const Character* position;
-
-        Iterator(const Character* position)
-            : position(position)
-        {
-        }
-
-    public:
-        /// Read the character at this position.
-        /// @return The character.
-        Character operator*() const
-        {
-            return *this->position;
-        }
-
-        /// Advance to the next character.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Advance to the next stored character.
-            this->position++;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->position != other.position;
-        }
-    };
-
     /// Construct empty text.
     String()
         : String(static_cast<const Character*>(nullptr), static_cast<size_t>(0))
@@ -388,7 +349,7 @@ public:
         }
 
         // Copy before releasing the current buffers.
-        String copy(other);
+        auto copy = String(other);
         *this = static_cast<String&&>(copy);
         return *this;
     }
@@ -462,26 +423,6 @@ public:
         return this->characterCount == 0;
     }
 
-    /// Return the position of the first character.
-    /// @return The start of the walk. Equal to end when the string is empty.
-    Iterator begin() const
-    {
-        return Iterator(this->characters);
-    }
-
-    /// Return the position past the last character.
-    /// @return The end of the walk.
-    Iterator end() const
-    {
-        // Return a null position when the text is empty.
-        if (this->characterCount == 0)
-        {
-            return Iterator(nullptr);
-        }
-
-        return Iterator(this->characters + this->characterCount);
-    }
-
     /// Return the character at index.
     /// @param index Zero-based character index.
     /// @return The character at that index.
@@ -511,7 +452,7 @@ public:
         size_t hashed = 0;
 
         // Mix each code point into the running hash.
-        for (Character character : *this)
+        for (auto character : *this)
         {
             hashed = hashed * 31 + static_cast<size_t>(character.codePoint());
         }
@@ -967,6 +908,65 @@ public:
     friend String operator*(size_t count, const String& text)
     {
         return text * count;
+    }
+
+    /// A position in a String, used to walk Character values.
+    class Iterator
+    {
+    private:
+        friend class String;
+
+        const Character* position;
+
+        Iterator(const Character* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the character at this position.
+        /// @return The character.
+        Character operator*() const
+        {
+            return *this->position;
+        }
+
+        /// Advance to the next character.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance to the next stored character.
+            this->position++;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
+    /// Return the position of the first character.
+    /// @return The start of the walk. Equal to end when the string is empty.
+    Iterator begin() const
+    {
+        return Iterator(this->characters);
+    }
+
+    /// Return the position past the last character.
+    /// @return The end of the walk.
+    Iterator end() const
+    {
+        // Return a null position when the text is empty.
+        if (this->characterCount == 0)
+        {
+            return Iterator(nullptr);
+        }
+
+        return Iterator(this->characters + this->characterCount);
     }
 };
 

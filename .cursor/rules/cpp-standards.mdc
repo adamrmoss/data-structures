@@ -60,7 +60,48 @@ The top of a file is the table of contents. The entry point comes before the fun
 
 - Every access to an instance member uses `this->`, in the method body
 - A constructor initializer names the member directly
-- `auto` is for a local whose right-hand side names the type (`auto node = new Node(value)`). Write the type when the right-hand side does not (`int index = this->find(value)`)
+- `auto` is for a local whose right-hand side makes the type obvious. Write the type when `auto` would deduce the wrong type or hide a conversion.
+
+```cpp
+auto grid = Grid<int>(3, 4);
+auto values = ArrayList<int>::of(1, 2, 3);
+auto copy = this->values;
+auto taken = static_cast<ArrayList<int>&&>(copy);
+auto cursor = this->values.begin();
+auto node = new Node(value);
+const auto& frozen = this->values;
+
+for (auto& value : this->values)
+{
+    value = value + 1;
+}
+```
+
+Write the type for a primitive, a converting copy, a default-constructed local, a member, a parameter, and a return:
+
+```cpp
+size_t index = this->find(value);
+Number<int> number = 7;
+String text = "moss";
+Character letter = 'A';
+LinkedList<int> values;
+```
+
+## Construction
+
+A local that passes constructor arguments uses `auto name = Type(args)`. A member still names the type: `Grid<int> values = Grid<int>(3, 4)`.
+
+```cpp
+auto grid = Grid<int>(3, 4);
+auto number = Number<int>(7);
+auto empty = FiniteSet(0);
+auto copy = ArrayList<E>(other);
+```
+
+- Default construction stays `LinkedList<int> values;`
+- A constructor initializer list stays `: values(8)`
+- A return or a throw stays `return String(...)` and `throw Exception("index")`
+- A converting copy such as `Number<int> number = 7` or `String text = "moss"` stays as written
 
 ```cpp
 namespace moss

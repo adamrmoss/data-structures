@@ -32,6 +32,7 @@ Concrete types:
 | `BinarySearchTree<K, V>` | `moss/binary-search-tree.hpp` | AVL dictionary. Keys stay ordered. `toList` walks in key order |
 | `HashSet<E>` | `moss/hash-set.hpp` | Hash set backed by `HashTable` |
 | `TreeSet<E>` | `moss/tree-set.hpp` | Ordered set backed by `BinarySearchTree` |
+| `Grid<E>` | `moss/grid.hpp` | Rectangular matrix. `auto grid = Grid<E>(rows, columns)` default-constructs every cell. `grid(row, column)` reads or writes a cell |
 | `String` | `moss/string.hpp` | Owned UTF-8 text. One `Character` per code point |
 | `Character` | `moss/character.hpp` | One Unicode code point. `decode` reads UTF-8, `encode` writes UTF-8 |
 | `Number<N>` | `moss/number.hpp` | Boxed primitive such as `int` or `double` |
@@ -40,23 +41,27 @@ Concrete types:
 
 `HashTable` and `HashSet` keys supply `hash()` and `operator==`. `BinarySearchTree` and `TreeSet` keys supply `compareTo`. `Number`, `Character`, and `String` already do both.
 
-A non-const dictionary `operator[]` inserts a default-constructed value when the key is absent. A const `operator[]` throws `Exception("key")` for a missing key. `remove` throws `Exception("key")` or `Exception("value")` when the entry is absent. List `operator[]` throws `Exception("index")`. `pop` and `shift` on an empty list throw `Exception("empty")`. `String` rejects a null C string with `Exception("text")` and ill-formed UTF-8 with `Exception("text")`. `Character` rejects a code point outside U+0000 through U+10FFFF with `Exception("codePoint")`.
+A non-const dictionary `operator[]` inserts a default-constructed value when the key is absent. A const `operator[]` throws `Exception("key")` for a missing key. `remove` throws `Exception("key")` or `Exception("value")` when the entry is absent. List `operator[]` throws `Exception("index")`. Grid `operator()` throws `Exception("index")`. `pop` and `shift` on an empty list throw `Exception("empty")`. `String` rejects a null C string with `Exception("text")` and ill-formed UTF-8 with `Exception("text")`. `Character` rejects a code point outside U+0000 through U+10FFFF with `Exception("codePoint")`.
 
-Concrete collections copy, assign, move, and move-assign. Copying through `List`, `Set`, or `Dictionary` is deleted. `ArrayList`, `LinkedList`, `HashTable`, `BinarySearchTree`, `HashSet`, `TreeSet`, and `String` support range-for.
+Concrete collections copy, assign, move, and move-assign. Copying through `List`, `Set`, or `Dictionary` is deleted. `ArrayList`, `LinkedList`, `HashTable`, `BinarySearchTree`, `HashSet`, `TreeSet`, `Grid`, and `String` support range-for.
 
 ```cpp
 #include <moss/array-list.hpp>
+#include <moss/grid.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
 
 using namespace moss;
 
-ArrayList<Number<int>> values = ArrayList<Number<int>>::of(Number<int>(1), Number<int>(2));
+auto values = ArrayList<Number<int>>::of(Number<int>(1), Number<int>(2));
 values.push(Number<int>(3));
 
 HashTable<String, Number<int>> ages;
 ages[String("Ada")] = Number<int>(36);
+
+auto grid = Grid<int>(3, 4);
+grid(1, 2) = 9;
 ```
 
 A local build of this repository adds `-I` for `src` and includes `<moss/...>`.
@@ -124,7 +129,7 @@ Configure the consumer with the vcpkg toolchain, then build.
 
 ### Release
 
-The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.1.2` uses tag `v1.1.2`.
+The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.2.1` uses tag `v1.2.1`.
 
 1. Set the version in `CMakeLists.txt` and `ports/moss-data-structures/vcpkg.json`.
 2. Commit that tree, tag `v` plus the version, and push the branch and the tag.

@@ -87,84 +87,6 @@ private:
     }
 
 public:
-    /// A position in a LinkedList, used to walk elements.
-    class Iterator
-    {
-    private:
-        friend class LinkedList;
-
-        Node* position;
-
-        Iterator(Node* position)
-            : position(position)
-        {
-        }
-
-    public:
-        /// Read the element at this position.
-        /// @return The element.
-        E& operator*() const
-        {
-            return this->position->value;
-        }
-
-        /// Advance to the next element.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Advance to the next node.
-            this->position = this->position->next;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->position != other.position;
-        }
-    };
-
-    /// A position in a const LinkedList, used to walk elements.
-    class ConstIterator
-    {
-    private:
-        friend class LinkedList;
-
-        const Node* position;
-
-        ConstIterator(const Node* position)
-            : position(position)
-        {
-        }
-
-    public:
-        /// Read the element at this position.
-        /// @return The element.
-        const E& operator*() const
-        {
-            return this->position->value;
-        }
-
-        /// Advance to the next element.
-        /// @return This iterator.
-        ConstIterator& operator++()
-        {
-            // Advance to the next node.
-            this->position = this->position->next;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const ConstIterator& other) const
-        {
-            return this->position != other.position;
-        }
-    };
-
     /// Construct an empty list.
     LinkedList()
         : head(nullptr),
@@ -208,7 +130,7 @@ public:
         }
 
         // Copy before releasing the current nodes.
-        LinkedList<E> copy(other);
+        auto copy = LinkedList<E>(other);
         this->clear();
         this->head = copy.head;
         this->tail = copy.tail;
@@ -297,7 +219,7 @@ public:
 
         // Move the back value out, then unlink that node.
         Node* node = this->tail;
-        E taken = static_cast<E&&>(node->value);
+        auto taken = static_cast<E&&>(node->value);
         this->tail = node->previous;
 
         // Clear the head when no tail remains.
@@ -348,7 +270,7 @@ public:
 
         // Move the front value out, then unlink that node.
         Node* node = this->head;
-        E taken = static_cast<E&&>(node->value);
+        auto taken = static_cast<E&&>(node->value);
         this->head = node->next;
 
         // Clear the tail when no head remains.
@@ -388,6 +310,84 @@ public:
     {
         return this->elementCount;
     }
+
+    /// A position in a LinkedList, used to walk elements.
+    class Iterator
+    {
+    private:
+        friend class LinkedList;
+
+        Node* position;
+
+        Iterator(Node* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        E& operator*() const
+        {
+            return this->position->value;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance to the next node.
+            this->position = this->position->next;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
+
+    /// A position in a const LinkedList, used to walk elements.
+    class ConstIterator
+    {
+    private:
+        friend class LinkedList;
+
+        const Node* position;
+
+        ConstIterator(const Node* position)
+            : position(position)
+        {
+        }
+
+    public:
+        /// Read the element at this position.
+        /// @return The element.
+        const E& operator*() const
+        {
+            return this->position->value;
+        }
+
+        /// Advance to the next element.
+        /// @return This iterator.
+        ConstIterator& operator++()
+        {
+            // Advance to the next node.
+            this->position = this->position->next;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const ConstIterator& other) const
+        {
+            return this->position != other.position;
+        }
+    };
 
     /// Return the position of the first element.
     /// @return The start of the walk. Equal to end when the list is empty.

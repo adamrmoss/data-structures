@@ -27,7 +27,7 @@ static void expectKeys(
     size_t count
 )
 {
-    ArrayList<Pair<Number<int>, Number<int>>> entries = tree.toList();
+    auto entries = tree.toList();
 
     ASSERT_EQ(entries.count(), count);
     ASSERT_EQ(tree.count(), count);
@@ -74,14 +74,14 @@ TEST_F(BinarySearchTreeTests, SubscriptInsertsAndReplaces)
 TEST_F(BinarySearchTreeTests, ConstSubscriptReadsAPresentKey)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    const BinarySearchTree<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
 
     EXPECT_EQ(frozen[Number<int>(1)].value(), 10);
 }
 
 TEST_F(BinarySearchTreeTests, ConstSubscriptMissingKeyThrows)
 {
-    const BinarySearchTree<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
 
     expectException(
         [&]()
@@ -231,7 +231,7 @@ TEST_F(BinarySearchTreeTests, LongInsertAndRemoveSequenceStaysSorted)
 TEST_F(BinarySearchTreeTests, CopyMatchesAndIsSeparate)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    BinarySearchTree<Number<int>, Number<int>> copy = this->values;
+    auto copy = this->values;
 
     copy[Number<int>(1)] = Number<int>(99);
     copy[Number<int>(2)] = Number<int>(20);
@@ -245,8 +245,7 @@ TEST_F(BinarySearchTreeTests, CopyMatchesAndIsSeparate)
 TEST_F(BinarySearchTreeTests, MoveLeavesTheSourceEmpty)
 {
     this->values[Number<int>(1)] = Number<int>(10);
-    BinarySearchTree<Number<int>, Number<int>> taken =
-        static_cast<BinarySearchTree<Number<int>, Number<int>>&&>(this->values);
+    auto taken = static_cast<BinarySearchTree<Number<int>, Number<int>>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_EQ(taken[Number<int>(1)].value(), 10);
@@ -302,7 +301,7 @@ TEST_F(BinarySearchTreeTests, IteratorAndRangeForFollowKeyOrder)
     int keys[] = {1, 2, 3};
     size_t index = 0;
 
-    for (Pair<Number<int>, Number<int>>& entry : this->values)
+    for (auto& entry : this->values)
     {
         EXPECT_EQ(entry.key.value(), keys[index]);
         index++;
@@ -310,10 +309,10 @@ TEST_F(BinarySearchTreeTests, IteratorAndRangeForFollowKeyOrder)
 
     EXPECT_EQ(index, 3);
 
-    const BinarySearchTree<Number<int>, Number<int>>& frozen = this->values;
+    const auto& frozen = this->values;
     index = 0;
 
-    for (const Pair<Number<int>, Number<int>>& entry : frozen)
+    for (const auto& entry : frozen)
     {
         EXPECT_EQ(entry.key.value(), keys[index]);
         index++;

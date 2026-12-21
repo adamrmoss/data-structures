@@ -149,47 +149,6 @@ private:
     }
 
 public:
-    /// A position in a FiniteSet, used to walk present indices in order.
-    class Iterator
-    {
-    private:
-        friend class FiniteSet;
-
-        const FiniteSet* set;
-        size_t index;
-
-        Iterator(const FiniteSet* set, size_t index)
-            : set(set)
-            , index(index)
-        {
-        }
-
-    public:
-        /// Read the index at this position.
-        /// @return The index.
-        size_t operator*() const
-        {
-            return this->index;
-        }
-
-        /// Advance to the next present index.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Move to the next present index, or to the end of the universe.
-            this->index = this->set->nextPresent(this->index + 1);
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->index != other.index;
-        }
-    };
-
     /// Construct an empty subset of `{0, 1, …, universe-1}`.
     /// @param universe Count of indices in the universe.
     explicit FiniteSet(size_t universe)
@@ -237,7 +196,7 @@ public:
         }
 
         // Copy before releasing the current flags.
-        FiniteSet copy(other);
+        auto copy = FiniteSet(other);
         this->clear();
         this->flags = copy.flags;
         this->wordCount = copy.wordCount;
@@ -354,7 +313,7 @@ public:
         ArrayList<size_t> values;
 
         // Copy each present index in order.
-        for (size_t index : *this)
+        for (auto index : *this)
         {
             values.push(index);
         }
@@ -369,7 +328,7 @@ public:
         TreeSet<Number<size_t>> values;
 
         // Box each present index.
-        for (size_t index : *this)
+        for (auto index : *this)
         {
             values.add(Number<size_t>(index));
         }
@@ -383,7 +342,7 @@ public:
     FiniteSet unite(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Or each pair of words, then count the present indices.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -402,7 +361,7 @@ public:
     FiniteSet intersect(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // And each pair of words, then count the present indices.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -421,7 +380,7 @@ public:
     FiniteSet difference(const FiniteSet& other) const
     {
         this->requireSameUniverse(other);
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Keep bits that are set here and clear in other.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -438,7 +397,7 @@ public:
     /// @return A set holding every absent index.
     FiniteSet complement() const
     {
-        FiniteSet result(this->universeSize);
+        auto result = FiniteSet(this->universeSize);
 
         // Flip each word, then clear unused high bits in the last word.
         for (size_t word = 0; word < this->wordCount; word++)
@@ -450,6 +409,47 @@ public:
         result.elementCount = this->universeSize - this->elementCount;
         return result;
     }
+
+    /// A position in a FiniteSet, used to walk present indices in order.
+    class Iterator
+    {
+    private:
+        friend class FiniteSet;
+
+        const FiniteSet* set;
+        size_t index;
+
+        Iterator(const FiniteSet* set, size_t index)
+            : set(set)
+            , index(index)
+        {
+        }
+
+    public:
+        /// Read the index at this position.
+        /// @return The index.
+        size_t operator*() const
+        {
+            return this->index;
+        }
+
+        /// Advance to the next present index.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Move to the next present index, or to the end of the universe.
+            this->index = this->set->nextPresent(this->index + 1);
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->index != other.index;
+        }
+    };
 
     /// Return the position of the first present index.
     /// @return The start of the walk. Equal to end when the set is empty.

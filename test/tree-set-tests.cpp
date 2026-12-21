@@ -23,7 +23,7 @@ static void expectException(Operation operation, const char* message)
 
 static void expectValues(const TreeSet<Number<int>>& set, const int* expected, size_t count)
 {
-    ArrayList<Number<int>> listed = set.toList();
+    auto listed = set.toList();
 
     ASSERT_EQ(listed.count(), count);
     ASSERT_EQ(set.count(), count);
@@ -117,7 +117,7 @@ TEST_F(TreeSetTests, GrowthKeepsEveryValueSorted)
 TEST_F(TreeSetTests, CopyMatchesAndIsSeparate)
 {
     this->values.add(Number<int>(1));
-    TreeSet<Number<int>> copy = this->values;
+    auto copy = this->values;
 
     copy.add(Number<int>(2));
 
@@ -129,7 +129,7 @@ TEST_F(TreeSetTests, CopyMatchesAndIsSeparate)
 TEST_F(TreeSetTests, MoveLeavesTheSourceEmpty)
 {
     this->values.add(Number<int>(1));
-    TreeSet<Number<int>> taken = static_cast<TreeSet<Number<int>>&&>(this->values);
+    auto taken = static_cast<TreeSet<Number<int>>&&>(this->values);
 
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_TRUE(taken.contains(Number<int>(1)));
@@ -185,7 +185,7 @@ TEST_F(TreeSetTests, IteratorAndRangeForFollowValueOrder)
     int expected[] = {1, 2, 3};
     size_t index = 0;
 
-    for (const Number<int>& value : this->values)
+    for (const auto& value : this->values)
     {
         EXPECT_EQ(value.value(), expected[index]);
         index++;

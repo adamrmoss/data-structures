@@ -23,7 +23,7 @@ TEST_F(NumberTests, DefaultStoresZero)
 TEST_F(NumberTests, CopyInitializationStoresThePrimitive)
 {
     Number<int> number = 7;
-    Number<int> copy = number;
+    auto copy = number;
     Number<double> fraction = 1.5;
 
     EXPECT_EQ(number.value(), 7);
@@ -33,8 +33,8 @@ TEST_F(NumberTests, CopyInitializationStoresThePrimitive)
 
 TEST_F(NumberTests, ValueReturnsThePrimitive)
 {
-    Number<int> number(7);
-    Number<double> fraction(1.5);
+    auto number = Number<int>(7);
+    auto fraction = Number<double>(1.5);
 
     EXPECT_EQ(number.value(), 7);
     EXPECT_DOUBLE_EQ(fraction.value(), 1.5);
@@ -42,9 +42,9 @@ TEST_F(NumberTests, ValueReturnsThePrimitive)
 
 TEST_F(NumberTests, EqualNumbersShareAHash)
 {
-    Number<int> left(7);
-    Number<int> right(7);
-    Number<int> other(8);
+    auto left = Number<int>(7);
+    auto right = Number<int>(7);
+    auto other = Number<int>(8);
 
     EXPECT_EQ(left.hash(), right.hash());
     EXPECT_NE(left.hash(), other.hash());
@@ -52,8 +52,8 @@ TEST_F(NumberTests, EqualNumbersShareAHash)
 
 TEST_F(NumberTests, CompareToOrdersIntegers)
 {
-    Number<int> low(1);
-    Number<int> high(4);
+    auto low = Number<int>(1);
+    auto high = Number<int>(4);
 
     EXPECT_EQ(low.compareTo(high), -1);
     EXPECT_EQ(high.compareTo(low), 1);
@@ -62,8 +62,8 @@ TEST_F(NumberTests, CompareToOrdersIntegers)
 
 TEST_F(NumberTests, CompareToOrdersDoubles)
 {
-    Number<double> low(1.25);
-    Number<double> high(1.5);
+    auto low = Number<double>(1.25);
+    auto high = Number<double>(1.5);
 
     EXPECT_EQ(low.compareTo(high), -1);
     EXPECT_EQ(high.compareTo(low), 1);
@@ -72,10 +72,10 @@ TEST_F(NumberTests, CompareToOrdersDoubles)
 
 TEST_F(NumberTests, CompareToOrdersUnsignedWithoutWrap)
 {
-    Number<size_t> low(1);
-    Number<size_t> high(2);
-    Number<size_t> zero(0);
-    Number<size_t> wrapped(static_cast<size_t>(-1));
+    auto low = Number<size_t>(1);
+    auto high = Number<size_t>(2);
+    auto zero = Number<size_t>(0);
+    auto wrapped = Number<size_t>(static_cast<size_t>(-1));
 
     EXPECT_EQ(low.compareTo(high), -1);
     EXPECT_EQ(high.compareTo(low), 1);
@@ -88,12 +88,12 @@ TEST_F(NumberTests, CompareToOrdersUnsignedWithoutWrap)
 
 TEST_F(NumberTests, OrdersByValue)
 {
-    Number<int> low(1);
-    Number<int> high(4);
-    Number<double> justUnder(1.1);
-    Number<double> justOver(1.2);
-    Number<size_t> zero(0);
-    Number<size_t> one(1);
+    auto low = Number<int>(1);
+    auto high = Number<int>(4);
+    auto justUnder = Number<double>(1.1);
+    auto justOver = Number<double>(1.2);
+    auto zero = Number<size_t>(0);
+    auto one = Number<size_t>(1);
 
     EXPECT_LT(low, high);
     EXPECT_GT(high, low);

@@ -168,7 +168,7 @@ TEST_F(ArrayListTests, SubscriptPastTheEndThrows)
     expectException(
         [&]()
         {
-            ArrayList<int> empty = ArrayList<int>::of();
+            auto empty = ArrayList<int>::of();
             empty[0];
         },
         "index"
@@ -200,7 +200,7 @@ TEST_F(ArrayListTests, ShiftOnEmptyThrows)
 TEST_F(ArrayListTests, CopyMatchesAndIsSeparate)
 {
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
-    ArrayList<int> copy = this->values;
+    auto copy = this->values;
 
     int copied[] = {1, 2, 3, 4, 5};
     expectElements(copy, copied);
@@ -217,8 +217,8 @@ TEST_F(ArrayListTests, CopyMatchesAndIsSeparate)
 TEST_F(ArrayListTests, MoveLeavesTheSourceEmpty)
 {
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
-    ArrayList<int> copy = this->values;
-    ArrayList<int> taken = static_cast<ArrayList<int>&&>(copy);
+    auto copy = this->values;
+    auto taken = static_cast<ArrayList<int>&&>(copy);
 
     EXPECT_TRUE(copy.isEmpty());
     EXPECT_EQ(copy.count(), 0);
@@ -236,7 +236,7 @@ TEST_F(ArrayListTests, MoveLeavesTheSourceEmpty)
 TEST_F(ArrayListTests, AssignReplacesElements)
 {
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
-    ArrayList<int> other = ArrayList<int>::of(9);
+    auto other = ArrayList<int>::of(9);
 
     other = this->values;
 
@@ -264,7 +264,7 @@ TEST_F(ArrayListTests, AssignToSelfKeepsElements)
 TEST_F(ArrayListTests, MoveAssignLeavesTheSourceEmpty)
 {
     this->values = ArrayList<int>::of(1, 2, 3, 4, 5);
-    ArrayList<int> other = ArrayList<int>::of(9);
+    auto other = ArrayList<int>::of(9);
 
     other = static_cast<ArrayList<int>&&>(this->values);
 
@@ -286,7 +286,7 @@ TEST_F(ArrayListTests, MoveAssignToSelfKeepsElements)
 TEST_F(ArrayListTests, IteratorWalksEveryElement)
 {
     this->values = ArrayList<int>::of(1, 2, 3);
-    ArrayList<int>::Iterator cursor = this->values.begin();
+    auto cursor = this->values.begin();
 
     EXPECT_EQ(*cursor, 1);
     ++cursor;
@@ -308,7 +308,7 @@ TEST_F(ArrayListTests, RangeForReadsEveryElement)
     int expected[] = {1, 2, 3};
     size_t index = 0;
 
-    for (int value : this->values)
+    for (auto value : this->values)
     {
         EXPECT_EQ(value, expected[index]);
         index++;
@@ -321,7 +321,7 @@ TEST_F(ArrayListTests, MutableIteratorWritesThrough)
 {
     this->values = ArrayList<int>::of(1, 2, 3);
 
-    for (int& value : this->values)
+    for (auto& value : this->values)
     {
         value = value + 10;
     }
@@ -333,8 +333,8 @@ TEST_F(ArrayListTests, MutableIteratorWritesThrough)
 TEST_F(ArrayListTests, ConstIteratorWalksEveryElement)
 {
     this->values = ArrayList<int>::of(1, 2, 3);
-    const ArrayList<int>& frozen = this->values;
-    ArrayList<int>::ConstIterator cursor = frozen.begin();
+    const auto& frozen = this->values;
+    auto cursor = frozen.begin();
 
     EXPECT_EQ(*cursor, 1);
     ++cursor;

@@ -152,6 +152,195 @@ private:
     }
 
 public:
+    /// Construct an empty table.
+    HashTable()
+        : buckets(nullptr),
+          bucketCount(0),
+          elementCount(0)
+    {
+    }
+
+    /// Release every entry.
+    ~HashTable() override
+    {
+        this->clear();
+    }
+
+    /// Copy the entries from other.
+    /// @param other Table to copy.
+    HashTable(const HashTable& other)
+        : buckets(nullptr),
+          bucketCount(0),
+          elementCount(0)
+    {
+        // Insert a copy of every entry.
+        for (const auto& entry : other)
+        {
+            (*this)[entry.key] = entry.value;
+        }
+    }
+
+    /// Replace these entries with a copy of other.
+    /// @param other Table to copy.
+    /// @return This table.
+    HashTable& operator=(const HashTable& other)
+    {
+        // Keep the current entries when other is this table.
+        if (this == &other)
+        {
+            return *this;
+        }
+
+        // Copy before releasing the current entries.
+        auto copy = HashTable<K, V>(other);
+        this->clear();
+        this->buckets = copy.buckets;
+        this->bucketCount = copy.bucketCount;
+        this->elementCount = copy.elementCount;
+        copy.leaveEmpty();
+        return *this;
+    }
+
+    /// Take the entries from other and leave other empty.
+    /// @param other Table to take.
+    HashTable(HashTable&& other)
+        : buckets(other.buckets),
+          bucketCount(other.bucketCount),
+          elementCount(other.elementCount)
+    {
+        // Leave the source holding no buckets.
+        other.leaveEmpty();
+    }
+
+    /// Take the entries from other and leave other empty.
+    /// @param other Table to take.
+    /// @return This table.
+    HashTable& operator=(HashTable&& other)
+    {
+        // Keep the current entries when other is this table.
+        if (this == &other)
+        {
+            return *this;
+        }
+
+        // Take the source buckets, then leave the source empty, before releasing ours.
+        Node** takenBuckets = other.buckets;
+        size_t takenBucketsCount = other.bucketCount;
+        size_t takenCount = other.elementCount;
+        other.leaveEmpty();
+
+        this->clear();
+        this->buckets = takenBuckets;
+        this->bucketCount = takenBucketsCount;
+        this->elementCount = takenCount;
+        return *this;
+    }
+
+    /// Return the value for key. Insert a default value when the key is absent.
+    /// @param key Key to find or insert.
+    /// @return The value stored for key.
+    V& operator[](const K& key) override
+    {
+        Node* node = this->findNode(key);
+
+        // Insert a default value when the key is absent.
+        if (node == nullptr)
+        {
+            node = this->insertDefault(key);
+        }
+
+        return node->entry.value;
+    }
+
+    /// Return the value for key.
+    /// @param key Key to find.
+    /// @return The value stored for key.
+    const V& operator[](const K& key) const override
+    {
+        Node* node = this->findNode(key);
+
+        // Reject a missing key.
+        if (node == nullptr)
+        {
+            throw Exception("key");
+        }
+
+        return node->entry.value;
+    }
+
+    /// Remove key and return its value.
+    /// @param key Key to remove.
+    /// @return The removed value.
+    V remove(const K& key) override
+    {
+        // Reject a missing key, including an empty table.
+        if (this->bucketCount == 0)
+        {
+            throw Exception("key");
+        }
+
+        size_t slot = this->bucketOf(key, this->bucketCount);
+        Node* current = this->buckets[slot];
+        Node* previous = nullptr;
+
+        // Walk the chain until the key appears.
+        while (current != nullptr)
+        {
+            if (current->entry.key == key)
+            {
+                auto taken = static_cast<V&&>(current->entry.value);
+
+                if (previous == nullptr)
+                {
+                    this->buckets[slot] = current->next;
+                }
+                else
+                {
+                    previous->next = current->next;
+                }
+
+                delete current;
+                this->elementCount--;
+                return taken;
+            }
+
+            previous = current;
+            current = current->next;
+        }
+
+        throw Exception("key");
+    }
+
+    /// Report whether key is present.
+    /// @param key Key to find.
+    /// @return True when the key is present.
+    bool contains(const K& key) const override
+    {
+        return this->findNode(key) != nullptr;
+    }
+
+    /// Return every entry as a list of pairs.
+    /// @return A snapshot of the entries.
+    ArrayList<Pair<K, V>> toList() const override
+    {
+        ArrayList<Pair<K, V>> entries;
+
+        // Copy every live entry.
+        for (const auto& entry : *this)
+        {
+            entries.push(entry);
+        }
+
+        return entries;
+    }
+
+    /// Return how many entries the table holds.
+    /// @return The entry count.
+    size_t count() const override
+    {
+        return this->elementCount;
+    }
+
     /// A position in a HashTable, used to walk entries.
     class Iterator
     {
@@ -287,195 +476,6 @@ public:
             return this->node != other.node;
         }
     };
-
-    /// Construct an empty table.
-    HashTable()
-        : buckets(nullptr),
-          bucketCount(0),
-          elementCount(0)
-    {
-    }
-
-    /// Release every entry.
-    ~HashTable() override
-    {
-        this->clear();
-    }
-
-    /// Copy the entries from other.
-    /// @param other Table to copy.
-    HashTable(const HashTable& other)
-        : buckets(nullptr),
-          bucketCount(0),
-          elementCount(0)
-    {
-        // Insert a copy of every entry.
-        for (const Pair<K, V>& entry : other)
-        {
-            (*this)[entry.key] = entry.value;
-        }
-    }
-
-    /// Replace these entries with a copy of other.
-    /// @param other Table to copy.
-    /// @return This table.
-    HashTable& operator=(const HashTable& other)
-    {
-        // Keep the current entries when other is this table.
-        if (this == &other)
-        {
-            return *this;
-        }
-
-        // Copy before releasing the current entries.
-        HashTable<K, V> copy(other);
-        this->clear();
-        this->buckets = copy.buckets;
-        this->bucketCount = copy.bucketCount;
-        this->elementCount = copy.elementCount;
-        copy.leaveEmpty();
-        return *this;
-    }
-
-    /// Take the entries from other and leave other empty.
-    /// @param other Table to take.
-    HashTable(HashTable&& other)
-        : buckets(other.buckets),
-          bucketCount(other.bucketCount),
-          elementCount(other.elementCount)
-    {
-        // Leave the source holding no buckets.
-        other.leaveEmpty();
-    }
-
-    /// Take the entries from other and leave other empty.
-    /// @param other Table to take.
-    /// @return This table.
-    HashTable& operator=(HashTable&& other)
-    {
-        // Keep the current entries when other is this table.
-        if (this == &other)
-        {
-            return *this;
-        }
-
-        // Take the source buckets, then leave the source empty, before releasing ours.
-        Node** takenBuckets = other.buckets;
-        size_t takenBucketsCount = other.bucketCount;
-        size_t takenCount = other.elementCount;
-        other.leaveEmpty();
-
-        this->clear();
-        this->buckets = takenBuckets;
-        this->bucketCount = takenBucketsCount;
-        this->elementCount = takenCount;
-        return *this;
-    }
-
-    /// Return the value for key. Insert a default value when the key is absent.
-    /// @param key Key to find or insert.
-    /// @return The value stored for key.
-    V& operator[](const K& key) override
-    {
-        Node* node = this->findNode(key);
-
-        // Insert a default value when the key is absent.
-        if (node == nullptr)
-        {
-            node = this->insertDefault(key);
-        }
-
-        return node->entry.value;
-    }
-
-    /// Return the value for key.
-    /// @param key Key to find.
-    /// @return The value stored for key.
-    const V& operator[](const K& key) const override
-    {
-        Node* node = this->findNode(key);
-
-        // Reject a missing key.
-        if (node == nullptr)
-        {
-            throw Exception("key");
-        }
-
-        return node->entry.value;
-    }
-
-    /// Remove key and return its value.
-    /// @param key Key to remove.
-    /// @return The removed value.
-    V remove(const K& key) override
-    {
-        // Reject a missing key, including an empty table.
-        if (this->bucketCount == 0)
-        {
-            throw Exception("key");
-        }
-
-        size_t slot = this->bucketOf(key, this->bucketCount);
-        Node* current = this->buckets[slot];
-        Node* previous = nullptr;
-
-        // Walk the chain until the key appears.
-        while (current != nullptr)
-        {
-            if (current->entry.key == key)
-            {
-                V taken = static_cast<V&&>(current->entry.value);
-
-                if (previous == nullptr)
-                {
-                    this->buckets[slot] = current->next;
-                }
-                else
-                {
-                    previous->next = current->next;
-                }
-
-                delete current;
-                this->elementCount--;
-                return taken;
-            }
-
-            previous = current;
-            current = current->next;
-        }
-
-        throw Exception("key");
-    }
-
-    /// Report whether key is present.
-    /// @param key Key to find.
-    /// @return True when the key is present.
-    bool contains(const K& key) const override
-    {
-        return this->findNode(key) != nullptr;
-    }
-
-    /// Return every entry as a list of pairs.
-    /// @return A snapshot of the entries.
-    ArrayList<Pair<K, V>> toList() const override
-    {
-        ArrayList<Pair<K, V>> entries;
-
-        // Copy every live entry.
-        for (const Pair<K, V>& entry : *this)
-        {
-            entries.push(entry);
-        }
-
-        return entries;
-    }
-
-    /// Return how many entries the table holds.
-    /// @return The entry count.
-    size_t count() const override
-    {
-        return this->elementCount;
-    }
 
     /// Return the position of the first entry.
     /// @return The start of the walk. Equal to end when the table is empty.

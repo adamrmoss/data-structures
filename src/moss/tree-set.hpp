@@ -20,45 +20,6 @@ private:
     BinarySearchTree<E, Number<int>> entries;
 
 public:
-    /// A position in a TreeSet, used to walk values in order.
-    class Iterator
-    {
-    private:
-        friend class TreeSet;
-
-        typename BinarySearchTree<E, Number<int>>::ConstIterator cursor;
-
-        Iterator(typename BinarySearchTree<E, Number<int>>::ConstIterator cursor)
-            : cursor(cursor)
-        {
-        }
-
-    public:
-        /// Read the value at this position.
-        /// @return The value.
-        const E& operator*() const
-        {
-            return (*this->cursor).key;
-        }
-
-        /// Advance to the next value.
-        /// @return This iterator.
-        Iterator& operator++()
-        {
-            // Advance the tree walk.
-            ++this->cursor;
-            return *this;
-        }
-
-        /// Report whether two positions differ.
-        /// @param other Position to compare.
-        /// @return True when the positions differ.
-        bool operator!=(const Iterator& other) const
-        {
-            return this->cursor != other.cursor;
-        }
-    };
-
     /// Construct an empty set.
     TreeSet() = default;
 
@@ -133,7 +94,7 @@ public:
         ArrayList<E> values;
 
         // Copy each value in order.
-        for (const E& value : *this)
+        for (const auto& value : *this)
         {
             values.push(value);
         }
@@ -148,11 +109,50 @@ public:
         return this->entries.count();
     }
 
+    /// A position in a TreeSet, used to walk values in order.
+    class Iterator
+    {
+    private:
+        friend class TreeSet;
+
+        typename BinarySearchTree<E, Number<int>>::ConstIterator cursor;
+
+        Iterator(typename BinarySearchTree<E, Number<int>>::ConstIterator cursor)
+            : cursor(cursor)
+        {
+        }
+
+    public:
+        /// Read the value at this position.
+        /// @return The value.
+        const E& operator*() const
+        {
+            return (*this->cursor).key;
+        }
+
+        /// Advance to the next value.
+        /// @return This iterator.
+        Iterator& operator++()
+        {
+            // Advance the tree walk.
+            ++this->cursor;
+            return *this;
+        }
+
+        /// Report whether two positions differ.
+        /// @param other Position to compare.
+        /// @return True when the positions differ.
+        bool operator!=(const Iterator& other) const
+        {
+            return this->cursor != other.cursor;
+        }
+    };
+
     /// Return the position of the first value.
     /// @return The start of the walk. Equal to end when the set is empty.
     Iterator begin()
     {
-        const BinarySearchTree<E, Number<int>>& tree = this->entries;
+        const auto& tree = this->entries;
         return Iterator(tree.begin());
     }
 
@@ -160,7 +160,7 @@ public:
     /// @return The end of the walk.
     Iterator end()
     {
-        const BinarySearchTree<E, Number<int>>& tree = this->entries;
+        const auto& tree = this->entries;
         return Iterator(tree.end());
     }
 
