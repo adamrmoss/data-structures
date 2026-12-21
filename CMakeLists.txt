@@ -69,6 +69,7 @@ if(BUILD_TESTING)
         test/binary-search-tree-tests.cpp
         test/character-tests.cpp
         test/finite-set-tests.cpp
+        test/grid-tests.cpp
         test/hash-set-tests.cpp
         test/hash-table-tests.cpp
         test/heap-tests.cpp
