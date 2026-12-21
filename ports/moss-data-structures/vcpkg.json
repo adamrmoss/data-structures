@@ -1,6 +1,6 @@
 {
   "name": "moss-data-structures",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Header-only C++ data structures library",
   "homepage": "https://github.com/adamrmoss/data-structures",
   "license": "MIT",
