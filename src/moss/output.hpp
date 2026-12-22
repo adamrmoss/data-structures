@@ -438,4 +438,10 @@ public:
     }
 };
 
+/// Standard output stream wrapping the process `stdout`.
+inline Output cout = Output::standard();
+
+/// Standard error stream wrapping the process `stderr`.
+inline Output cerr = Output::error();
+
 }
