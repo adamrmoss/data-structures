@@ -311,3 +311,23 @@ TEST_F(GridTests, ConstIteratorWalksEveryCellInRowMajorOrder)
 
     EXPECT_EQ(expected, 13);
 }
+
+TEST_F(GridTests, EqualsHashAndToString)
+{
+    auto left = Grid<int>(2, 2);
+    left(0, 0) = 1;
+    left(0, 1) = 2;
+    left(1, 0) = 3;
+    left(1, 1) = 4;
+
+    auto same = left;
+    auto different = left;
+    different(0, 1) = 9;
+
+    EXPECT_EQ(left, same);
+    EXPECT_NE(left, different);
+    EXPECT_NE(left, this->values);
+    EXPECT_EQ(left.hash(), same.hash());
+    EXPECT_STREQ(left.toString().encode(), "[[1, 2], [3, 4]]");
+    EXPECT_STREQ(Grid<int>(0, 0).toString().encode(), "[]");
+}

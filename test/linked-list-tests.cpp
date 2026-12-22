@@ -301,3 +301,18 @@ TEST_F(LinkedListTests, ConstIteratorWalksEveryElement)
     ++cursor;
     EXPECT_FALSE(cursor != frozen.end());
 }
+
+TEST_F(LinkedListTests, EqualsHashAndToString)
+{
+    this->values = LinkedList<int>::of(1, 2, 3);
+    auto same = LinkedList<int>::of(1, 2, 3);
+    auto different = LinkedList<int>::of(1, 2, 4);
+    LinkedList<int> empty;
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, different);
+    EXPECT_NE(this->values, empty);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "[1, 2, 3]");
+    EXPECT_STREQ(empty.toString().encode(), "[]");
+}

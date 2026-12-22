@@ -344,3 +344,18 @@ TEST_F(ArrayListTests, ConstIteratorWalksEveryElement)
     ++cursor;
     EXPECT_FALSE(cursor != frozen.end());
 }
+
+TEST_F(ArrayListTests, EqualsHashAndToString)
+{
+    this->values = ArrayList<int>::of(1, 2, 3);
+    auto same = ArrayList<int>::of(1, 2, 3);
+    auto reordered = ArrayList<int>::of(1, 3, 2);
+    ArrayList<int> empty;
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, reordered);
+    EXPECT_NE(this->values, empty);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "[1, 2, 3]");
+    EXPECT_STREQ(empty.toString().encode(), "[]");
+}

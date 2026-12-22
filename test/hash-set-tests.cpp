@@ -215,3 +215,25 @@ TEST_F(HashSetTests, StringValues)
     EXPECT_TRUE(words.contains(String("oak")));
     EXPECT_STREQ(toList(words)[0].encode(), "oak");
 }
+
+TEST_F(HashSetTests, AlgebraOperatorsEqualsHashAndToString)
+{
+    this->values.add(Number<int>(1));
+    this->values.add(Number<int>(2));
+
+    HashSet<Number<int>> other;
+    other.add(Number<int>(2));
+    other.add(Number<int>(3));
+
+    HashSet<Number<int>> same;
+    same.add(Number<int>(2));
+    same.add(Number<int>(1));
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, other);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_EQ((this->values | other).count(), 3);
+    EXPECT_STREQ((this->values & other).toString().encode(), "{2}");
+    EXPECT_STREQ((this->values - other).toString().encode(), "{1}");
+    EXPECT_STREQ(HashSet<Number<int>>().toString().encode(), "{}");
+}

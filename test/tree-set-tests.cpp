@@ -214,3 +214,26 @@ TEST_F(TreeSetTests, StringValuesStayOrdered)
     EXPECT_STREQ(toList(words)[0].encode(), "ash");
     EXPECT_STREQ(toList(words)[1].encode(), "oak");
 }
+
+TEST_F(TreeSetTests, AlgebraOperatorsEqualsHashAndToString)
+{
+    this->values.add(Number<int>(1));
+    this->values.add(Number<int>(2));
+
+    TreeSet<Number<int>> other;
+    other.add(Number<int>(2));
+    other.add(Number<int>(3));
+
+    TreeSet<Number<int>> same;
+    same.add(Number<int>(2));
+    same.add(Number<int>(1));
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, other);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "{1, 2}");
+    EXPECT_STREQ((this->values | other).toString().encode(), "{1, 2, 3}");
+    EXPECT_STREQ((this->values & other).toString().encode(), "{2}");
+    EXPECT_STREQ((this->values - other).toString().encode(), "{1}");
+    EXPECT_STREQ(TreeSet<Number<int>>().toString().encode(), "{}");
+}

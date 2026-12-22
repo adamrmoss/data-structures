@@ -291,3 +291,28 @@ TEST_F(HashTableTests, StringKeysAndValues)
     EXPECT_STREQ(words[String("oak")].encode(), "tree");
     EXPECT_STREQ(words.remove(String("oak")).encode(), "tree");
 }
+
+TEST_F(HashTableTests, EqualsHashAndToString)
+{
+    this->values[Number<int>(1)] = Number<int>(10);
+    this->values[Number<int>(2)] = Number<int>(20);
+
+    HashTable<Number<int>, Number<int>> same;
+    same[Number<int>(2)] = Number<int>(20);
+    same[Number<int>(1)] = Number<int>(10);
+
+    HashTable<Number<int>, Number<int>> different;
+    different[Number<int>(1)] = Number<int>(10);
+    different[Number<int>(2)] = Number<int>(99);
+
+    HashTable<Number<int>, Number<int>> single;
+    single[Number<int>(1)] = Number<int>(10);
+
+    HashTable<Number<int>, Number<int>> empty;
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, different);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(single.toString().encode(), "{1: 10}");
+    EXPECT_STREQ(empty.toString().encode(), "{}");
+}

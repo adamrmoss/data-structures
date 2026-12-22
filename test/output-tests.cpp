@@ -6,60 +6,129 @@
 #include <moss/binary-search-tree.hpp>
 #include <moss/character.hpp>
 #include <moss/exception.hpp>
+#include <moss/finite-set.hpp>
 #include <moss/grid.hpp>
+#include <moss/hash-set.hpp>
+#include <moss/hash-table.hpp>
+#include <moss/heap.hpp>
+#include <moss/linked-list.hpp>
 #include <moss/number.hpp>
 #include <moss/output.hpp>
 #include <moss/pair.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
 #include <moss/tree-set.hpp>
 
 using namespace moss;
 using namespace testing;
 
+template <typename Operation>
+static void expectException(Operation operation, const char* message)
+{
+    try
+    {
+        operation();
+        FAIL();
+    }
+    catch (const Exception& error)
+    {
+        EXPECT_STREQ(error.message(), message);
+    }
+}
+
 class OutputTests : public Test
 {
 };
 
-TEST_F(OutputTests, MemoryStartsEmpty)
+TEST_F(OutputTests, MemoryStartsEmptyAndGrowsBeyondInitialCapacity)
 {
     auto out = Output::memory();
-
     EXPECT_STREQ(out.text().encode(), "");
+
+    for (int index = 0; index < 100; index++)
+    {
+        out << "abcd";
+    }
+
+    EXPECT_EQ(out.text().count(), 400);
 }
 
-TEST_F(OutputTests, WritesPrimitivesAndCString)
+TEST_F(OutputTests, WritesAllPrimitivesAndCString)
 {
     auto out = Output::memory();
-    out << "count=" << 3 << ", ok=" << true << ", pi=" << 3.5 << '!';
+    out << "ok=" << true << '/' << false
+        << ", i=" << -3
+        << ", l=" << -100000L
+        << ", ll=" << -200000LL
+        << ", u=" << 4U
+        << ", ul=" << 100000UL
+        << ", ull=" << 200000ULL
+        << ", f=" << 1.5f
+        << ", d=" << 3.25
+        << '!';
 
-    EXPECT_STREQ(out.text().encode(), "count=3, ok=true, pi=3.5!");
+    EXPECT_STREQ(
+        out.text().encode(),
+        "ok=true/false, i=-3, l=-100000, ll=-200000, u=4, ul=100000, ull=200000, f=1.5, d=3.25!"
+    );
 }
 
-TEST_F(OutputTests, WritesObjectsViaToString)
+TEST_F(OutputTests, WriteRawBytesAndValidation)
 {
     auto out = Output::memory();
-    auto values = ArrayList<int>::of(1, 2, 3);
-    String name = "moss";
-    Character bang = '!';
-    auto answer = Number<int>(42);
+    out.write(nullptr, 0);
+    out.write("abcdef", 3);
+    out.write("xy");
 
-    out << name << " " << answer << " " << values << bang;
+    EXPECT_STREQ(out.text().encode(), "abcxy");
 
-    EXPECT_STREQ(out.text().encode(), "moss 42 [1, 2, 3]!");
+    expectException([&]() { out.write(nullptr, 2); }, "data");
+    expectException([&]() { out.write(static_cast<const char*>(nullptr)); }, "text");
 }
 
-TEST_F(OutputTests, WritesPairsAndExceptions)
+TEST_F(OutputTests, WritesScalarsPairsExceptionsAndAllConcreteCollections)
 {
     auto out = Output::memory();
+    auto array = ArrayList<int>::of(1, 2);
+    auto linked = LinkedList<int>::of(3, 4);
+    auto grid = Grid<int>(2, 2);
+    grid(0, 0) = 1;
+    grid(0, 1) = 2;
+    grid(1, 0) = 3;
+    grid(1, 1) = 4;
+
+    Heap<int> heap;
+    heap.add(2);
+    heap.add(1);
+
+    auto finite = FiniteSet(4);
+    finite.add(0);
+    finite.add(3);
+
+    HashSet<Number<int>> hashSet;
+    hashSet.add(Number<int>(9));
+
+    HashTable<String, Number<int>> hashTable;
+    hashTable[String("Ada")] = Number<int>(36);
+
+    StringBuilder builder;
+    builder.append("built");
+
     Pair<String, int> entry = {String("Ada"), 36};
     auto error = Exception("index");
 
-    out << entry << " " << error;
+    out << String("moss") << ' ' << Character('!') << ' ' << Number<int>(42)
+        << ' ' << array << ' ' << linked << ' ' << grid << ' ' << heap
+        << ' ' << finite << ' ' << hashSet << ' ' << hashTable
+        << ' ' << builder << ' ' << entry << ' ' << error;
 
-    EXPECT_STREQ(out.text().encode(), "(Ada, 36) index");
+    EXPECT_STREQ(
+        out.text().encode(),
+        "moss ! 42 [1, 2] [3, 4] [[1, 2], [3, 4]] [1, 2] {0, 3} {9} {Ada: 36} built (Ada, 36) index"
+    );
 }
 
-TEST_F(OutputTests, WritesPolymorphicListAndConcreteCollections)
+TEST_F(OutputTests, WritesPolymorphicListAndConcreteSetsAndTrees)
 {
     auto out = Output::memory();
     auto listValues = ArrayList<int>::of(7, 8);
@@ -77,26 +146,43 @@ TEST_F(OutputTests, WritesPolymorphicListAndConcreteCollections)
     EXPECT_STREQ(out.text().encode(), "[7, 8] {1, 2} {Ada: 36}");
 }
 
-TEST_F(OutputTests, WritesGrid)
+TEST_F(OutputTests, MoveTransfersOwnershipAndMovedFromRejectsWrite)
 {
-    auto out = Output::memory();
-    auto grid = Grid<int>(2, 2);
-    grid(0, 0) = 1;
-    grid(0, 1) = 2;
-    grid(1, 0) = 3;
-    grid(1, 1) = 4;
+    auto source = Output::memory();
+    source << "one";
 
-    out << grid;
+    auto moved = static_cast<Output&&>(source);
+    moved << "two";
+    EXPECT_STREQ(moved.text().encode(), "onetwo");
+    expectException([&]() { source.write("x"); }, "write");
 
-    EXPECT_STREQ(out.text().encode(), "[[1, 2], [3, 4]]");
+    auto target = Output::memory();
+    target << "old";
+    target = static_cast<Output&&>(moved);
+    EXPECT_STREQ(target.text().encode(), "onetwo");
+
+    target = static_cast<Output&&>(target);
+    EXPECT_STREQ(target.text().encode(), "onetwo");
 }
 
-TEST_F(OutputTests, FileWritesAndCloses)
+TEST_F(OutputTests, StandardErrorAndNonMemoryTextRejection)
+{
+    auto out = Output::standard();
+    auto err = Output::error();
+    out.flush();
+    err.flush();
+
+    expectException([&]() { out.text(); }, "memory");
+    expectException([&]() { err.text(); }, "memory");
+}
+
+TEST_F(OutputTests, FileWritesClosesAndRejectsBadPath)
 {
     String path = "/tmp/moss-output-test.txt";
 
     {
         auto out = Output::file(path);
+        expectException([&]() { out.text(); }, "memory");
         out << "hello " << 123;
         out.flush();
     }
@@ -111,4 +197,9 @@ TEST_F(OutputTests, FileWritesAndCloses)
     remove(path.encode());
 
     EXPECT_STREQ(buffer, "hello 123");
+
+    expectException(
+        [&]() { auto bad = Output::file(String("/tmp/moss-no-such-dir-999999/file.txt")); },
+        "file"
+    );
 }

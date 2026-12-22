@@ -81,6 +81,7 @@ if(BUILD_TESTING)
         test/output-tests.cpp
         test/string-builder-tests.cpp
         test/string-tests.cpp
+        test/text-tests.cpp
         test/tree-set-tests.cpp
     )
     target_link_libraries(data-structures-tests PRIVATE moss::data-structures GTest::gtest_main)

@@ -350,3 +350,25 @@ TEST_F(FiniteSetTests, IteratorAndRangeForVisitEveryIndexInOrder)
 
     EXPECT_EQ(seen, 3);
 }
+
+TEST_F(FiniteSetTests, OperatorsEqualsHashAndToString)
+{
+    this->values.add(1);
+    this->values.add(3);
+
+    auto other = FiniteSet(8);
+    other.add(3);
+    other.add(5);
+
+    auto same = FiniteSet(12);
+    same.add(3);
+    same.add(1);
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, other);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "{1, 3}");
+    EXPECT_STREQ((this->values | other).toString().encode(), "{1, 3, 5}");
+    EXPECT_STREQ((this->values & other).toString().encode(), "{3}");
+    EXPECT_STREQ((this->values - other).toString().encode(), "{1}");
+}
