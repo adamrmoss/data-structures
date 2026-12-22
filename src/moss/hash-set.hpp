@@ -2,14 +2,13 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
 #include <moss/exception.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
 #include <moss/object.hpp>
 #include <moss/set.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
 
 namespace moss
 {
@@ -90,26 +89,89 @@ public:
         return this->entries.contains(value);
     }
 
-    /// Return every value as a list.
-    /// @return A snapshot of the values.
-    ArrayList<E> toList() const override
-    {
-        ArrayList<E> values;
-
-        // Copy each value.
-        for (const auto& value : *this)
-        {
-            values.push(value);
-        }
-
-        return values;
-    }
-
     /// Return how many values the set holds.
     /// @return The value count.
     size_t count() const override
     {
         return this->entries.count();
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every value present in either set.
+    HashSet<E> unite(const HashSet<E>& other) const
+    {
+        // Copy this set, then add every value from other.
+        auto result = HashSet<E>(*this);
+
+        for (const auto& value : other)
+        {
+            result.add(value);
+        }
+
+        return result;
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every value present in either set.
+    HashSet<E> operator|(const HashSet<E>& other) const
+    {
+        return this->unite(other);
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every value present in both sets.
+    HashSet<E> intersect(const HashSet<E>& other) const
+    {
+        HashSet<E> result;
+
+        // Keep every value present in both sets.
+        for (const auto& value : *this)
+        {
+            if (other.contains(value))
+            {
+                result.add(value);
+            }
+        }
+
+        return result;
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every value present in both sets.
+    HashSet<E> operator&(const HashSet<E>& other) const
+    {
+        return this->intersect(other);
+    }
+
+    /// Return the values present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every value present here and absent from other.
+    HashSet<E> difference(const HashSet<E>& other) const
+    {
+        HashSet<E> result;
+
+        // Keep every value present here that is absent from other.
+        for (const auto& value : *this)
+        {
+            if (!other.contains(value))
+            {
+                result.add(value);
+            }
+        }
+
+        return result;
+    }
+
+    /// Return the values present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every value present here and absent from other.
+    HashSet<E> operator-(const HashSet<E>& other) const
+    {
+        return this->difference(other);
     }
 
     /// A position in a HashSet, used to walk values.
@@ -208,15 +270,24 @@ public:
     /// @return The formatted set text.
     String toString() const
     {
-        // Format each value and join with ", " inside braces.
-        ArrayList<String> parts;
+        // Format each value separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
 
         for (const auto& value : *this)
         {
-            parts.push(String::of(value));
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(value);
+            first = false;
         }
 
-        return String("{") + joinStrings(parts, String(", ")) + String("}");
+        builder.append("}");
+        return builder.toString();
     }
 };
 

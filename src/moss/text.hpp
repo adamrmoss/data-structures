@@ -4,6 +4,7 @@
 
 #include <moss/array-list.hpp>
 #include <moss/list.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
 
 namespace moss
@@ -27,16 +28,17 @@ inline String joinStrings(const List<String>& parts, const String& delimiter)
         return parts[0];
     }
 
-    // Append each part with delimiter between them.
-    String result = parts[0];
+    // Accumulate parts and delimiters in one builder so concatenation copies once.
+    StringBuilder builder;
+    builder.append(parts[0]);
 
     for (size_t index = 1; index < parts.count(); index++)
     {
-        result += delimiter;
-        result += parts[index];
+        builder.append(delimiter);
+        builder.append(parts[index]);
     }
 
-    return result;
+    return builder.toString();
 }
 
 /// Split text on delimiter.

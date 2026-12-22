@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <moss/collections.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
@@ -48,7 +49,7 @@ TEST_F(HashTableTests, EmptyTableHasNoEntries)
 {
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -144,7 +145,7 @@ TEST_F(HashTableTests, ToListHoldsEveryPair)
 {
     this->values[Number<int>(1)] = Number<int>(10);
     this->values[Number<int>(2)] = Number<int>(20);
-    auto entries = this->values.toList();
+    auto entries = toList(this->values);
 
     EXPECT_EQ(entries.count(), 2);
     EXPECT_TRUE(holdsPair(entries, 1, 10));
@@ -264,7 +265,7 @@ TEST_F(HashTableTests, IteratorAndRangeForVisitEveryPair)
 
     for (const auto& entry : frozen)
     {
-        EXPECT_TRUE(holdsPair(this->values.toList(), entry.key.value(), entry.value.value()));
+        EXPECT_TRUE(holdsPair(toList(this->values), entry.key.value(), entry.value.value()));
         seen++;
     }
 

@@ -5,8 +5,8 @@
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
 #include <moss/object.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
 
 namespace moss
 {
@@ -468,15 +468,24 @@ public:
     /// @return The formatted list text.
     String toString() const
     {
-        // Format each element and join with ", " inside brackets.
-        ArrayList<String> parts;
+        // Format each element separated by ", " inside brackets.
+        StringBuilder builder;
+        builder.append("[");
+        bool first = true;
 
         for (const auto& value : *this)
         {
-            parts.push(String::of(value));
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(value);
+            first = false;
         }
 
-        return String("[") + joinStrings(parts, String(", ")) + String("]");
+        builder.append("]");
+        return builder.toString();
     }
 };
 

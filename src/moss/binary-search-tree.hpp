@@ -2,13 +2,12 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
 #include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
 #include <moss/object.hpp>
 #include <moss/pair.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
 
 namespace moss
 {
@@ -324,24 +323,11 @@ private:
         return copied;
     }
 
-    void collect(const Node* node, ArrayList<Pair<K, V>>& entries) const
-    {
-        // Walk in order: left subtree, this entry, right subtree.
-        if (node == nullptr)
-        {
-            return;
-        }
-
-        this->collect(node->left, entries);
-        entries.push(node->entry);
-        this->collect(node->right, entries);
-    }
-
 public:
     /// Construct an empty tree.
     BinarySearchTree()
-        : root(nullptr)
-        , elementCount(0)
+        : root(nullptr),
+          elementCount(0)
     {
     }
 
@@ -354,8 +340,8 @@ public:
     /// Copy the entries from other.
     /// @param other Tree to copy.
     BinarySearchTree(const BinarySearchTree& other)
-        : root(nullptr)
-        , elementCount(other.elementCount)
+        : root(nullptr),
+          elementCount(other.elementCount)
     {
         this->root = this->copyNode(other.root, nullptr);
     }
@@ -383,8 +369,8 @@ public:
     /// Take the entries from other and leave other empty.
     /// @param other Tree to take.
     BinarySearchTree(BinarySearchTree&& other)
-        : root(other.root)
-        , elementCount(other.elementCount)
+        : root(other.root),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no nodes.
         other.leaveEmpty();
@@ -495,15 +481,6 @@ public:
         return this->findNode(key) != nullptr;
     }
 
-    /// Return every entry as a list of pairs, in key order.
-    /// @return A snapshot of the entries.
-    ArrayList<Pair<K, V>> toList() const override
-    {
-        ArrayList<Pair<K, V>> entries;
-        this->collect(this->root, entries);
-        return entries;
-    }
-
     /// Return how many entries the tree holds.
     /// @return The entry count.
     size_t count() const override
@@ -521,8 +498,8 @@ public:
         Node* node;
 
         Iterator(BinarySearchTree* tree, Node* node)
-            : tree(tree)
-            , node(node)
+            : tree(tree),
+              node(node)
         {
         }
 
@@ -562,8 +539,8 @@ public:
         const Node* node;
 
         ConstIterator(const BinarySearchTree* tree, const Node* node)
-            : tree(tree)
-            , node(node)
+            : tree(tree),
+              node(node)
         {
         }
 
@@ -663,15 +640,24 @@ public:
     /// @return The formatted dictionary text.
     String toString() const
     {
-        // Format each entry as "key: value" and join with ", " inside braces.
-        ArrayList<String> parts;
+        // Format each entry as "key: value" separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
 
         for (const auto& entry : *this)
         {
-            parts.push(String::of(entry.key) + String(": ") + String::of(entry.value));
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(entry.key).append(": ").append(entry.value);
+            first = false;
         }
 
-        return String("{") + joinStrings(parts, String(", ")) + String("}");
+        builder.append("}");
+        return builder.toString();
     }
 };
 

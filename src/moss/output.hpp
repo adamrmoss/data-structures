@@ -5,15 +5,12 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <moss/array-list.hpp>
-#include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
 #include <moss/object.hpp>
 #include <moss/pair.hpp>
-#include <moss/set.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
 
 namespace moss
 {
@@ -120,49 +117,21 @@ private:
     Output& writeInterface(const List<E>& value)
     {
         // Format the list interface as "[a, b, c]".
-        ArrayList<String> parts;
+        StringBuilder builder;
+        builder.append("[");
 
         for (size_t index = 0; index < value.count(); index++)
         {
-            parts.push(String::of(value[index]));
+            if (index > 0)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(value[index]);
         }
 
-        auto formatted = String("[") + joinStrings(parts, String(", ")) + String("]");
-        this->write(formatted.encode());
-        return *this;
-    }
-
-    template <typename E>
-    Output& writeInterface(const Set<E>& value)
-    {
-        // Format the set interface as "{a, b, c}".
-        auto items = value.toList();
-        ArrayList<String> parts;
-
-        for (const auto& item : items)
-        {
-            parts.push(String::of(item));
-        }
-
-        auto formatted = String("{") + joinStrings(parts, String(", ")) + String("}");
-        this->write(formatted.encode());
-        return *this;
-    }
-
-    template <typename K, typename V>
-    Output& writeInterface(const Dictionary<K, V>& value)
-    {
-        // Format the dictionary interface as "{key: value, ...}".
-        auto items = value.toList();
-        ArrayList<String> parts;
-
-        for (const auto& entry : items)
-        {
-            parts.push(String::of(entry.key) + String(": ") + String::of(entry.value));
-        }
-
-        auto formatted = String("{") + joinStrings(parts, String(", ")) + String("}");
-        this->write(formatted.encode());
+        builder.append("]");
+        this->write(builder.toString().encode());
         return *this;
     }
 
@@ -457,12 +426,12 @@ public:
         return *this;
     }
 
-    /// Write a polymorphic collection interface (`List`, `Set`, or `Dictionary`) to this stream.
-    /// @tparam C Collection interface type.
-    /// @param value Collection to write.
+    /// Write a polymorphic `List` interface to this stream.
+    /// @tparam C List interface type.
+    /// @param value List to write.
     /// @return This stream.
     template <typename C>
-    requires (!requires (const C& value) { value.toString(); })
+        requires(!requires(const C& value) { value.toString(); })
     Output& operator<<(const C& value)
     {
         return this->writeInterface(value);

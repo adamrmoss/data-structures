@@ -59,7 +59,7 @@ TEST_F(OutputTests, WritesPairsAndExceptions)
     EXPECT_STREQ(out.text().encode(), "(Ada, 36) index");
 }
 
-TEST_F(OutputTests, WritesPolymorphicCollectionInterfaces)
+TEST_F(OutputTests, WritesPolymorphicListAndConcreteCollections)
 {
     auto out = Output::memory();
     auto listValues = ArrayList<int>::of(7, 8);
@@ -68,13 +68,11 @@ TEST_F(OutputTests, WritesPolymorphicCollectionInterfaces)
     TreeSet<Number<int>> setValues;
     setValues.add(Number<int>(2));
     setValues.add(Number<int>(1));
-    const Set<Number<int>>& setRef = setValues;
 
     BinarySearchTree<String, Number<int>> dictValues;
     dictValues[String("Ada")] = Number<int>(36);
-    const Dictionary<String, Number<int>>& dictRef = dictValues;
 
-    out << listRef << " " << setRef << " " << dictRef;
+    out << listRef << " " << setValues << " " << dictValues;
 
     EXPECT_STREQ(out.text().encode(), "[7, 8] {1, 2} {Ada: 36}");
 }

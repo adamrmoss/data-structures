@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <moss/binary-search-tree.hpp>
+#include <moss/collections.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
 
@@ -27,7 +28,7 @@ static void expectKeys(
     size_t count
 )
 {
-    auto entries = tree.toList();
+    auto entries = toList(tree);
 
     ASSERT_EQ(entries.count(), count);
     ASSERT_EQ(tree.count(), count);
@@ -49,7 +50,7 @@ TEST_F(BinarySearchTreeTests, EmptyTreeHasNoEntries)
 {
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -149,9 +150,9 @@ TEST_F(BinarySearchTreeTests, ToListFollowsKeyOrder)
     int keys[] = {1, 2, 3};
 
     expectKeys(this->values, keys, 3);
-    EXPECT_EQ(this->values.toList()[0].value.value(), 10);
-    EXPECT_EQ(this->values.toList()[1].value.value(), 20);
-    EXPECT_EQ(this->values.toList()[2].value.value(), 30);
+    EXPECT_EQ(toList(this->values)[0].value.value(), 10);
+    EXPECT_EQ(toList(this->values)[1].value.value(), 20);
+    EXPECT_EQ(toList(this->values)[2].value.value(), 30);
 }
 
 TEST_F(BinarySearchTreeTests, AscendingInsertsStaySearchableAndSorted)
@@ -338,6 +339,6 @@ TEST_F(BinarySearchTreeTests, StringKeysAndValues)
     words[String("oak")] = String("tree");
     words[String("ash")] = String("tree");
 
-    EXPECT_STREQ(words.toList()[0].key.encode(), "ash");
+    EXPECT_STREQ(toList(words)[0].key.encode(), "ash");
     EXPECT_STREQ(words[String("oak")].encode(), "tree");
 }

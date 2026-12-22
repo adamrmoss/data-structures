@@ -92,12 +92,7 @@ public:
         // ASCII whitespace is space, tab, and the four vertical controls.
         char32_t codePoint = this->codePointValue;
 
-        return codePoint == ' '
-            || codePoint == '\t'
-            || codePoint == '\n'
-            || codePoint == '\v'
-            || codePoint == '\f'
-            || codePoint == '\r';
+        return codePoint == ' ' || codePoint == '\t' || codePoint == '\n' || codePoint == '\v' || codePoint == '\f' || codePoint == '\r';
     }
 
     /// Read one code point from UTF-8 text.

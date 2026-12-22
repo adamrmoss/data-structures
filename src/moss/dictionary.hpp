@@ -2,9 +2,6 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
-#include <moss/pair.hpp>
-
 namespace moss
 {
 
@@ -53,10 +50,6 @@ public:
     /// @param key Key to find.
     /// @return True when the key is present.
     virtual bool contains(const K& key) const = 0;
-
-    /// Return every entry as a list of pairs.
-    /// @return A snapshot of the entries.
-    virtual ArrayList<Pair<K, V>> toList() const = 0;
 
     /// Return how many entries the dictionary holds.
     /// @return The entry count.

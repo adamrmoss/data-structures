@@ -4,8 +4,8 @@
 
 #include <moss/exception.hpp>
 #include <moss/object.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
 
 namespace moss
 {
@@ -406,22 +406,34 @@ public:
     /// @return The formatted grid text.
     String toString() const
     {
-        // Format each row as a bracketed list, then join rows inside brackets.
-        ArrayList<String> rows;
+        // Format each row as a bracketed list inside outer brackets.
+        StringBuilder builder;
+        builder.append("[");
 
         for (size_t row = 0; row < this->rowCount; row++)
         {
-            ArrayList<String> cells;
+            if (row > 0)
+            {
+                builder.append(", ");
+            }
+
+            builder.append("[");
 
             for (size_t column = 0; column < this->columnCount; column++)
             {
-                cells.push(String::of(this->cells[row][column]));
+                if (column > 0)
+                {
+                    builder.append(", ");
+                }
+
+                builder.append(this->cells[row][column]);
             }
 
-            rows.push(String("[") + joinStrings(cells, String(", ")) + String("]"));
+            builder.append("]");
         }
 
-        return String("[") + joinStrings(rows, String(", ")) + String("]");
+        builder.append("]");
+        return builder.toString();
     }
 };
 

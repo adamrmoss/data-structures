@@ -6,6 +6,7 @@
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
 #include <moss/object.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
 
 namespace moss
@@ -501,22 +502,23 @@ public:
     String toString() const
     {
         // Format each element separated by ", " inside brackets.
-        String result = "[";
+        StringBuilder builder;
+        builder.append("[");
         bool first = true;
 
         for (const auto& value : *this)
         {
             if (!first)
             {
-                result += String(", ");
+                builder.append(", ");
             }
 
-            result += String::of(value);
+            builder.append(value);
             first = false;
         }
 
-        result += String("]");
-        return result;
+        builder.append("]");
+        return builder.toString();
     }
 };
 

@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <moss/collections.hpp>
 #include <moss/hash-set.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
@@ -44,7 +45,7 @@ TEST_F(HashSetTests, EmptySetHasNoValues)
 {
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -96,7 +97,7 @@ TEST_F(HashSetTests, ToListHoldsEveryValue)
 {
     this->values.add(Number<int>(1));
     this->values.add(Number<int>(2));
-    auto listed = this->values.toList();
+    auto listed = toList(this->values);
 
     EXPECT_EQ(listed.count(), 2);
     EXPECT_TRUE(holdsValue(listed, 1));
@@ -212,5 +213,5 @@ TEST_F(HashSetTests, StringValues)
     words.add(String("oak"));
 
     EXPECT_TRUE(words.contains(String("oak")));
-    EXPECT_STREQ(words.toList()[0].encode(), "oak");
+    EXPECT_STREQ(toList(words)[0].encode(), "oak");
 }

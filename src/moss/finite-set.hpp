@@ -5,13 +5,10 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <moss/array-list.hpp>
 #include <moss/exception.hpp>
-#include <moss/number.hpp>
 #include <moss/object.hpp>
+#include <moss/string-builder.hpp>
 #include <moss/string.hpp>
-#include <moss/text.hpp>
-#include <moss/tree-set.hpp>
 
 namespace moss
 {
@@ -85,6 +82,25 @@ private:
         this->flags[this->wordCount - 1] &= this->lastWordMask();
     }
 
+    size_t countPresent() const
+    {
+        // Count set bits across every flag word.
+        size_t total = 0;
+
+        for (size_t word = 0; word < this->wordCount; word++)
+        {
+            size_t bits = this->flags[word];
+
+            while (bits != 0)
+            {
+                bits &= bits - 1;
+                total++;
+            }
+        }
+
+        return total;
+    }
+
     void allocate(size_t universe)
     {
         this->universeSize = universe;
@@ -155,10 +171,10 @@ public:
     /// Construct an empty subset of `{0, 1, …, universe-1}`.
     /// @param universe Count of indices in the universe.
     explicit FiniteSet(size_t universe)
-        : flags(nullptr)
-        , wordCount(0)
-        , universeSize(0)
-        , elementCount(0)
+        : flags(nullptr),
+          wordCount(0),
+          universeSize(0),
+          elementCount(0)
     {
         this->allocate(universe);
     }
@@ -172,10 +188,10 @@ public:
     /// Copy the flags from other.
     /// @param other Set to copy.
     FiniteSet(const FiniteSet& other)
-        : flags(nullptr)
-        , wordCount(0)
-        , universeSize(0)
-        , elementCount(0)
+        : flags(nullptr),
+          wordCount(0),
+          universeSize(0),
+          elementCount(0)
     {
         this->allocate(other.universeSize);
         this->elementCount = other.elementCount;
@@ -212,10 +228,10 @@ public:
     /// Take the flags from other and leave other empty.
     /// @param other Set to take.
     FiniteSet(FiniteSet&& other)
-        : flags(other.flags)
-        , wordCount(other.wordCount)
-        , universeSize(other.universeSize)
-        , elementCount(other.elementCount)
+        : flags(other.flags),
+          wordCount(other.wordCount),
+          universeSize(other.universeSize),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no words.
         other.leaveEmpty();
@@ -309,36 +325,6 @@ public:
         return this->universeSize;
     }
 
-    /// Return every present index as a list, in ascending order.
-    /// @return A snapshot of the indices.
-    ArrayList<size_t> toList() const
-    {
-        ArrayList<size_t> values;
-
-        // Copy each present index in order.
-        for (auto index : *this)
-        {
-            values.push(index);
-        }
-
-        return values;
-    }
-
-    /// Return every present index as an ordered set of boxed values.
-    /// @return A snapshot of the indices.
-    TreeSet<Number<size_t>> toSet() const
-    {
-        TreeSet<Number<size_t>> values;
-
-        // Box each present index.
-        for (auto index : *this)
-        {
-            values.add(Number<size_t>(index));
-        }
-
-        return values;
-    }
-
     /// Return the union of this set and other.
     /// @param other Set to unite with this set.
     /// @return A set holding every index present in either set.
@@ -354,8 +340,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every index present in either set.
+    FiniteSet operator|(const FiniteSet& other) const
+    {
+        return this->unite(other);
     }
 
     /// Return the intersection of this set and other.
@@ -373,8 +367,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every index present in both sets.
+    FiniteSet operator&(const FiniteSet& other) const
+    {
+        return this->intersect(other);
     }
 
     /// Return the indices present here and absent from other.
@@ -392,8 +394,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the indices present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every index present here and absent from other.
+    FiniteSet operator-(const FiniteSet& other) const
+    {
+        return this->difference(other);
     }
 
     /// Return the indices in the universe that this set does not hold.
@@ -423,8 +433,8 @@ public:
         size_t index;
 
         Iterator(const FiniteSet* set, size_t index)
-            : set(set)
-            , index(index)
+            : set(set),
+              index(index)
         {
         }
 
@@ -510,15 +520,24 @@ public:
     /// @return The formatted set text.
     String toString() const
     {
-        // Format each present index and join with ", " inside braces.
-        ArrayList<String> parts;
+        // Format each present index separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
 
         for (auto index : *this)
         {
-            parts.push(String::of(index));
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(index);
+            first = false;
         }
 
-        return String("{") + joinStrings(parts, String(", ")) + String("}");
+        builder.append("}");
+        return builder.toString();
     }
 };
 

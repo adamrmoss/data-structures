@@ -68,6 +68,7 @@ if(BUILD_TESTING)
         test/array-list-tests.cpp
         test/binary-search-tree-tests.cpp
         test/character-tests.cpp
+        test/collections-tests.cpp
         test/finite-set-tests.cpp
         test/grid-tests.cpp
         test/hash-set-tests.cpp
@@ -78,6 +79,7 @@ if(BUILD_TESTING)
         test/number-tests.cpp
         test/object-tests.cpp
         test/output-tests.cpp
+        test/string-builder-tests.cpp
         test/string-tests.cpp
         test/tree-set-tests.cpp
     )

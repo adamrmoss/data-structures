@@ -20,8 +20,8 @@ Abstract bases own the shared contract:
 | `Object<O>` | Identity and text. The subclass supplies `equals`, `hash`, and `toString` |
 | `Comparable<O>` | Ordering. Inherits `Object<O>` and derives `equals` from `compareTo` |
 | `List<E>` | Ordered elements. `push`, `pop`, `unshift`, `shift`, `operator[]`, `count`, `isEmpty` |
-| `Set<E>` | Distinct values. `add`, `remove`, `contains`, `toList`, `count`, `isEmpty` |
-| `Dictionary<K, V>` | Keys mapped to values. `operator[]`, `remove`, `contains`, `toList`, `count`, `isEmpty` |
+| `Set<E>` | Distinct values. `add`, `remove`, `contains`, `count`, `isEmpty` |
+| `Dictionary<K, V>` | Keys mapped to values. `operator[]`, `remove`, `contains`, `count`, `isEmpty` |
 
 Concrete types:
 
@@ -30,17 +30,35 @@ Concrete types:
 | `ArrayList<E>` | `moss/array-list.hpp` | Contiguous list. Capacity starts empty, grows to 4, then doubles. `ArrayList<E>::of(...)` builds a list from arguments |
 | `LinkedList<E>` | `moss/linked-list.hpp` | Doubly-linked list. Ends relink one node. `LinkedList<E>::of(...)` builds a list from arguments |
 | `HashTable<K, V>` | `moss/hash-table.hpp` | Hash dictionary. Collisions chain in one bucket. First bucket count is 4, then doubles |
-| `BinarySearchTree<K, V>` | `moss/binary-search-tree.hpp` | AVL dictionary. Keys stay ordered. `toList` walks in key order |
-| `HashSet<E>` | `moss/hash-set.hpp` | Hash set backed by `HashTable` |
-| `TreeSet<E>` | `moss/tree-set.hpp` | Ordered set backed by `BinarySearchTree` |
+| `BinarySearchTree<K, V>` | `moss/binary-search-tree.hpp` | AVL dictionary. Keys stay ordered |
+| `HashSet<E>` | `moss/hash-set.hpp` | Hash set backed by `HashTable`. Supports `unite`/`\|`, `intersect`/`&`, `difference`/`-` |
+| `TreeSet<E>` | `moss/tree-set.hpp` | Ordered set backed by `BinarySearchTree`. Supports `unite`/`\|`, `intersect`/`&`, `difference`/`-` |
+| `FiniteSet` | `moss/finite-set.hpp` | Bitset over `{0, …, n-1}`. Supports `unite`/`\|`, `intersect`/`&`, `difference`/`-`, `complement` |
 | `Grid<E>` | `moss/grid.hpp` | Rectangular matrix. `auto grid = Grid<E>(rows, columns)` default-constructs every cell. `grid(row, column)` reads or writes a cell |
+| `Heap<E>` | `moss/heap.hpp` | Min-heap backed by `ArrayList` |
 | `String` | `moss/string.hpp` | Owned UTF-8 text. One `Character` per code point |
+| `StringBuilder` | `moss/string-builder.hpp` | Accumulates `String` parts and allocates once on `toString()` |
 | `Character` | `moss/character.hpp` | One Unicode code point. `decode` reads UTF-8, `encode` writes UTF-8 |
 | `Number<N>` | `moss/number.hpp` | Boxed primitive such as `int` or `double` |
 | `Pair<K, V>` | `moss/pair.hpp` | Key and value stored together |
 | `Exception` | `moss/exception.hpp` | Failed operation. `message()` is a string literal, `toString()` returns it as `String` |
 | `Input` | `moss/input.hpp` | Byte and line input stream over `stdio.h` or memory |
 | `Output` | `moss/output.hpp` | Byte and text output stream over `stdio.h` or memory. `<<` writes `toString()` |
+
+Cross-cutting functions live in Layer 4 headers:
+
+- `moss/text.hpp`: `joinStrings`, `splitString`
+- `moss/collections.hpp`: `toList`, `toSet`, `toHashSet`, `keys`, `values`, `isSubset`, `isDisjoint`, `reverse`, `concat`, `zip`, and `operator*` (Cartesian product for sets, zip for lists)
+
+### Dependency layers
+
+Headers form an acyclic 5-layer hierarchy:
+
+0. **Contracts & primitives:** `object.hpp`, `comparable.hpp`, `exception.hpp`, `pair.hpp`
+1. **Scalars & text building:** `character.hpp`, `string.hpp`, `number.hpp`, `string-builder.hpp`
+2. **Abstract interfaces:** `list.hpp`, `set.hpp`, `dictionary.hpp`
+3. **Concrete structures:** `array-list.hpp`, `linked-list.hpp`, `grid.hpp`, `finite-set.hpp`, `hash-table.hpp`, `binary-search-tree.hpp`, `heap.hpp`, `hash-set.hpp`, `tree-set.hpp`
+4. **Cross-cutting & streams:** `text.hpp`, `collections.hpp`, `input.hpp`, `output.hpp`
 
 `HashTable` and `HashSet` keys supply `hash()` and `operator==`. `BinarySearchTree` and `TreeSet` keys supply `compareTo`. `Number`, `Character`, and `String` already do both.
 
