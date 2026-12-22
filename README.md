@@ -75,11 +75,11 @@ Concrete collections copy, assign, move, and move-assign. Copying through `List`
 
 using namespace moss;
 
-auto values = ArrayList<Number<int>>::of(Number<int>(1), Number<int>(2));
-values.push(Number<int>(3));
+auto values = ArrayList<Number<int>>::of(1, 2);
+values.push(3);
 
 HashTable<String, Number<int>> ages;
-ages[String("Ada")] = Number<int>(36);
+ages["Ada"] = 36;
 
 auto grid = Grid<int>(3, 4);
 grid(1, 2) = 9;

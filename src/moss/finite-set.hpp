@@ -118,7 +118,7 @@ private:
         memset(this->flags, 0, this->wordCount * sizeof(size_t));
     }
 
-    void rejectIndex(size_t index) const
+    void validateIndex(size_t index) const
     {
         // Reject an index outside the universe.
         if (index >= this->universeSize)
@@ -267,7 +267,7 @@ public:
     /// @param index Index to insert.
     void add(size_t index)
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
 
         // Leave a present index in place.
         if (this->holds(index))
@@ -283,7 +283,7 @@ public:
     /// @param index Index to remove.
     void remove(size_t index)
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
 
         // Reject an index that is absent.
         if (!this->holds(index))
@@ -300,7 +300,7 @@ public:
     /// @return True when the index is present.
     bool contains(size_t index) const
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
         return this->holds(index);
     }
 
