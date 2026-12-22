@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <moss/collections.hpp>
 #include <moss/finite-set.hpp>
 #include <moss/number.hpp>
 
@@ -24,7 +25,7 @@ static void expectException(Operation operation, const char* message)
 
 static void expectIndices(const FiniteSet& set, const size_t* expected, size_t count)
 {
-    auto listed = set.toList();
+    auto listed = toList(set);
 
     ASSERT_EQ(listed.count(), count);
     ASSERT_EQ(set.count(), count);
@@ -52,7 +53,7 @@ TEST_F(FiniteSetTests, EmptySetHasNoValues)
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
     EXPECT_EQ(this->values.universe(), 8);
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -155,8 +156,8 @@ TEST_F(FiniteSetTests, ToSetHoldsEveryIndexInOrder)
     this->values.add(5);
     this->values.add(1);
     this->values.add(3);
-    auto boxed = this->values.toSet();
-    auto listed = boxed.toList();
+    auto boxed = toSet(this->values);
+    auto listed = toList(boxed);
 
     ASSERT_EQ(listed.count(), 3);
     EXPECT_EQ(listed[0].value(), 1);
@@ -348,4 +349,26 @@ TEST_F(FiniteSetTests, IteratorAndRangeForVisitEveryIndexInOrder)
     }
 
     EXPECT_EQ(seen, 3);
+}
+
+TEST_F(FiniteSetTests, OperatorsEqualsHashAndToString)
+{
+    this->values.add(1);
+    this->values.add(3);
+
+    auto other = FiniteSet(8);
+    other.add(3);
+    other.add(5);
+
+    auto same = FiniteSet(12);
+    same.add(3);
+    same.add(1);
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, other);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "{1, 3}");
+    EXPECT_STREQ((this->values | other).toString().encode(), "{1, 3, 5}");
+    EXPECT_STREQ((this->values & other).toString().encode(), "{3}");
+    EXPECT_STREQ((this->values - other).toString().encode(), "{1}");
 }

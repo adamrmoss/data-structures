@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     data-structures
-    VERSION 1.2.1
+    VERSION 1.3.1
     DESCRIPTION "Header-only C++ data structures library"
     LANGUAGES CXX
 )
@@ -68,14 +68,21 @@ if(BUILD_TESTING)
         test/array-list-tests.cpp
         test/binary-search-tree-tests.cpp
         test/character-tests.cpp
+        test/collections-tests.cpp
+        test/data-structures-tests.cpp
         test/finite-set-tests.cpp
         test/grid-tests.cpp
         test/hash-set-tests.cpp
         test/hash-table-tests.cpp
         test/heap-tests.cpp
+        test/input-tests.cpp
         test/linked-list-tests.cpp
         test/number-tests.cpp
+        test/object-tests.cpp
+        test/output-tests.cpp
+        test/string-builder-tests.cpp
         test/string-tests.cpp
+        test/text-tests.cpp
         test/tree-set-tests.cpp
     )
     target_link_libraries(data-structures-tests PRIVATE moss::data-structures GTest::gtest_main)

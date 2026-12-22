@@ -2,11 +2,13 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
 #include <moss/exception.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
+#include <moss/object.hpp>
 #include <moss/set.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -14,7 +16,7 @@ namespace moss
 /// Hash set. Membership uses a hash table keyed by the value.
 /// @tparam E Element type. Supplies hash and equality.
 template <typename E>
-class HashSet : public Set<E>
+class HashSet : public Set<E>, public Object<HashSet<E>>
 {
 private:
     HashTable<E, Number<int>> entries;
@@ -87,26 +89,89 @@ public:
         return this->entries.contains(value);
     }
 
-    /// Return every value as a list.
-    /// @return A snapshot of the values.
-    ArrayList<E> toList() const override
-    {
-        ArrayList<E> values;
-
-        // Copy each value.
-        for (const auto& value : *this)
-        {
-            values.push(value);
-        }
-
-        return values;
-    }
-
     /// Return how many values the set holds.
     /// @return The value count.
     size_t count() const override
     {
         return this->entries.count();
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every value present in either set.
+    HashSet<E> unite(const HashSet<E>& other) const
+    {
+        // Copy this set, then add every value from other.
+        auto result = HashSet<E>(*this);
+
+        for (const auto& value : other)
+        {
+            result.add(value);
+        }
+
+        return result;
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every value present in either set.
+    HashSet<E> operator|(const HashSet<E>& other) const
+    {
+        return this->unite(other);
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every value present in both sets.
+    HashSet<E> intersect(const HashSet<E>& other) const
+    {
+        HashSet<E> result;
+
+        // Keep every value present in both sets.
+        for (const auto& value : *this)
+        {
+            if (other.contains(value))
+            {
+                result.add(value);
+            }
+        }
+
+        return result;
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every value present in both sets.
+    HashSet<E> operator&(const HashSet<E>& other) const
+    {
+        return this->intersect(other);
+    }
+
+    /// Return the values present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every value present here and absent from other.
+    HashSet<E> difference(const HashSet<E>& other) const
+    {
+        HashSet<E> result;
+
+        // Keep every value present here that is absent from other.
+        for (const auto& value : *this)
+        {
+            if (!other.contains(value))
+            {
+                result.add(value);
+            }
+        }
+
+        return result;
+    }
+
+    /// Return the values present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every value present here and absent from other.
+    HashSet<E> operator-(const HashSet<E>& other) const
+    {
+        return this->difference(other);
     }
 
     /// A position in a HashSet, used to walk values.
@@ -176,6 +241,53 @@ public:
     Iterator end() const
     {
         return Iterator(this->entries.end());
+    }
+
+    /// Report whether both sets hold the same values.
+    /// @param other Set to compare.
+    /// @return True when both sets have identical membership.
+    bool equals(const HashSet<E>& other) const
+    {
+        return this->entries.equals(other.entries);
+    }
+
+    /// Hash this set from its values, independent of bucket order.
+    /// @return The combined value hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each value hash so the result depends only on membership.
+        for (const auto& value : *this)
+        {
+            hashed += Object<HashSet<E>>::hashOf(value);
+        }
+
+        return hashed;
+    }
+
+    /// Format this set as "{a, b, c}".
+    /// @return The formatted set text.
+    String toString() const
+    {
+        // Format each value separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
+
+        for (const auto& value : *this)
+        {
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(value);
+            first = false;
+        }
+
+        builder.append("}");
+        return builder.toString();
     }
 };
 

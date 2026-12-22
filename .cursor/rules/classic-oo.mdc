@@ -19,6 +19,7 @@ Favor classic object-oriented design. Inheritance is welcome when it states a re
 - A base owns the workflow. A subclass supplies the step that changes
 - Use composition when there is no is-a relationship
 - A polymorphic base declares a virtual destructor
+- Inherit `Object<O>` only from a concrete class (`Object<Concrete>`) or from a CRTP base parameterized on that concrete class (`Comparable<O> : Object<O>`). Polymorphic interfaces parameterized on element types (`List<E>`, `Set<E>`, `Dictionary<K, V>`) stay independent of `Object<O>`, and each concrete implementation inherits both the interface and `Object<Concrete>`
 
 ## Static
 
@@ -30,6 +31,7 @@ Favor classic object-oriented design. Inheritance is welcome when it states a re
 | Idea | Shape in this library |
 |------|------------------------|
 | Interface | Abstract `List`, concrete `LinkedList` |
-| Ordering | `Comparable<Character>` calls `compareTo` while compiling. No virtual function |
+| Identity | `Object<Concrete>` resolves `equals`, `hash`, and `toString` while compiling. No virtual function |
+| Ordering | `Comparable<Character>` inherits `Object<Character>` and calls `compareTo` while compiling. No virtual function |
 | Template method | Base owns the algorithm; the subclass fills in a step |
 | Policy | A small type named for the policy, overridden or passed in |

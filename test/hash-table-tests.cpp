@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <moss/collections.hpp>
 #include <moss/hash-table.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
@@ -48,7 +49,7 @@ TEST_F(HashTableTests, EmptyTableHasNoEntries)
 {
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -144,7 +145,7 @@ TEST_F(HashTableTests, ToListHoldsEveryPair)
 {
     this->values[Number<int>(1)] = Number<int>(10);
     this->values[Number<int>(2)] = Number<int>(20);
-    auto entries = this->values.toList();
+    auto entries = toList(this->values);
 
     EXPECT_EQ(entries.count(), 2);
     EXPECT_TRUE(holdsPair(entries, 1, 10));
@@ -264,7 +265,7 @@ TEST_F(HashTableTests, IteratorAndRangeForVisitEveryPair)
 
     for (const auto& entry : frozen)
     {
-        EXPECT_TRUE(holdsPair(this->values.toList(), entry.key.value(), entry.value.value()));
+        EXPECT_TRUE(holdsPair(toList(this->values), entry.key.value(), entry.value.value()));
         seen++;
     }
 
@@ -289,4 +290,29 @@ TEST_F(HashTableTests, StringKeysAndValues)
 
     EXPECT_STREQ(words[String("oak")].encode(), "tree");
     EXPECT_STREQ(words.remove(String("oak")).encode(), "tree");
+}
+
+TEST_F(HashTableTests, EqualsHashAndToString)
+{
+    this->values[Number<int>(1)] = Number<int>(10);
+    this->values[Number<int>(2)] = Number<int>(20);
+
+    HashTable<Number<int>, Number<int>> same;
+    same[Number<int>(2)] = Number<int>(20);
+    same[Number<int>(1)] = Number<int>(10);
+
+    HashTable<Number<int>, Number<int>> different;
+    different[Number<int>(1)] = Number<int>(10);
+    different[Number<int>(2)] = Number<int>(99);
+
+    HashTable<Number<int>, Number<int>> single;
+    single[Number<int>(1)] = Number<int>(10);
+
+    HashTable<Number<int>, Number<int>> empty;
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, different);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(single.toString().encode(), "{1: 10}");
+    EXPECT_STREQ(empty.toString().encode(), "{}");
 }

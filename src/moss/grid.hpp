@@ -3,6 +3,9 @@
 #include <stddef.h>
 
 #include <moss/exception.hpp>
+#include <moss/object.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -10,7 +13,7 @@ namespace moss
 /// Rectangular matrix. Each cell starts as a default-constructed `E`.
 /// @tparam E Element type. Default-constructed, then copied in.
 template <typename E>
-class Grid
+class Grid : public Object<Grid<E>>
 {
 private:
     E** cells;
@@ -353,6 +356,84 @@ public:
     ConstIterator end() const
     {
         return ConstIterator(this, this->rowCount, 0);
+    }
+
+    /// Report whether both grids have the same dimensions and equal cells.
+    /// @param other Grid to compare.
+    /// @return True when dimensions match and every cell is equal.
+    bool equals(const Grid<E>& other) const
+    {
+        // Reject grids with different dimensions.
+        if (this->rowCount != other.rowCount || this->columnCount != other.columnCount)
+        {
+            return false;
+        }
+
+        // Compare every cell in row-major order.
+        for (size_t row = 0; row < this->rowCount; row++)
+        {
+            for (size_t column = 0; column < this->columnCount; column++)
+            {
+                if (!(this->cells[row][column] == other.cells[row][column]))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this grid from its dimensions and cells in row-major order.
+    /// @return The combined hash.
+    size_t hash() const
+    {
+        size_t hashed = this->rowCount * 31 + this->columnCount;
+
+        // Mix every cell hash in row-major order.
+        for (size_t row = 0; row < this->rowCount; row++)
+        {
+            for (size_t column = 0; column < this->columnCount; column++)
+            {
+                hashed = hashed * 31 + Object<Grid<E>>::hashOf(this->cells[row][column]);
+            }
+        }
+
+        return hashed;
+    }
+
+    /// Format this grid as rows of cells: "[[a, b], [c, d]]".
+    /// @return The formatted grid text.
+    String toString() const
+    {
+        // Format each row as a bracketed list inside outer brackets.
+        StringBuilder builder;
+        builder.append("[");
+
+        for (size_t row = 0; row < this->rowCount; row++)
+        {
+            if (row > 0)
+            {
+                builder.append(", ");
+            }
+
+            builder.append("[");
+
+            for (size_t column = 0; column < this->columnCount; column++)
+            {
+                if (column > 0)
+                {
+                    builder.append(", ");
+                }
+
+                builder.append(this->cells[row][column]);
+            }
+
+            builder.append("]");
+        }
+
+        builder.append("]");
+        return builder.toString();
     }
 };
 

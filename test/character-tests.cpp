@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <moss/character.hpp>
+#include <moss/string.hpp>
 
 using namespace moss;
 using namespace testing;
@@ -237,4 +238,12 @@ TEST_F(CharacterTests, RejectsOtherCodePointsAsWhitespace)
     {
         EXPECT_FALSE(Character(codePoint).isAsciiWhitespace());
     }
+}
+
+TEST_F(CharacterTests, ToStringEncodesCodePointsAndSurrogates)
+{
+    EXPECT_STREQ(Character('A').toString().encode(), "A");
+    EXPECT_STREQ(Character(0x2603).toString().encode(), "\xE2\x98\x83");
+    EXPECT_STREQ(Character(0x1F600).toString().encode(), "\xF0\x9F\x98\x80");
+    EXPECT_STREQ(Character(0xD800).toString().encode(), "\xEF\xBF\xBD");
 }

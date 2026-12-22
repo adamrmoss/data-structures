@@ -2,8 +2,6 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
-
 namespace moss
 {
 
@@ -44,10 +42,6 @@ public:
     /// @param value Value to find.
     /// @return True when the value is present.
     virtual bool contains(const E& value) const = 0;
-
-    /// Return every value as a list.
-    /// @return A snapshot of the values.
-    virtual ArrayList<E> toList() const = 0;
 
     /// Return how many values the set holds.
     /// @return The value count.

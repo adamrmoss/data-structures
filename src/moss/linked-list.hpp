@@ -4,6 +4,9 @@
 
 #include <moss/exception.hpp>
 #include <moss/list.hpp>
+#include <moss/object.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -11,7 +14,7 @@ namespace moss
 /// Doubly-linked list. Insertion and removal at either end relinks one node.
 /// @tparam E Element type. Copied in and moved out.
 template <typename E>
-class LinkedList : public List<E>
+class LinkedList : public List<E>, public Object<LinkedList<E>>
 {
 private:
     // One element and its neighbors. previous and next are null at an end.
@@ -415,6 +418,74 @@ public:
     ConstIterator end() const
     {
         return ConstIterator(nullptr);
+    }
+
+    /// Report whether both lists hold equal elements in the same order.
+    /// @param other List to compare.
+    /// @return True when both lists have the same count and equal elements at each position.
+    bool equals(const LinkedList<E>& other) const
+    {
+        // Reject lists of different lengths.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Walk both chains in lockstep and compare each element.
+        Node* left = this->head;
+        Node* right = other.head;
+
+        while (left != nullptr)
+        {
+            if (!(left->value == right->value))
+            {
+                return false;
+            }
+
+            left = left->next;
+            right = right->next;
+        }
+
+        return true;
+    }
+
+    /// Hash this list from its elements in order.
+    /// @return The combined element hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Mix each element hash in order.
+        for (const auto& value : *this)
+        {
+            hashed = hashed * 31 + Object<LinkedList<E>>::hashOf(value);
+        }
+
+        return hashed;
+    }
+
+    /// Format this list as "[a, b, c]".
+    /// @return The formatted list text.
+    String toString() const
+    {
+        // Format each element separated by ", " inside brackets.
+        StringBuilder builder;
+        builder.append("[");
+        bool first = true;
+
+        for (const auto& value : *this)
+        {
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(value);
+            first = false;
+        }
+
+        builder.append("]");
+        return builder.toString();
     }
 };
 

@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <moss/collections.hpp>
 #include <moss/number.hpp>
 #include <moss/string.hpp>
 #include <moss/tree-set.hpp>
@@ -23,7 +24,7 @@ static void expectException(Operation operation, const char* message)
 
 static void expectValues(const TreeSet<Number<int>>& set, const int* expected, size_t count)
 {
-    auto listed = set.toList();
+    auto listed = toList(set);
 
     ASSERT_EQ(listed.count(), count);
     ASSERT_EQ(set.count(), count);
@@ -45,7 +46,7 @@ TEST_F(TreeSetTests, EmptySetHasNoValues)
 {
     EXPECT_EQ(this->values.count(), 0);
     EXPECT_TRUE(this->values.isEmpty());
-    EXPECT_EQ(this->values.toList().count(), 0);
+    EXPECT_EQ(toList(this->values).count(), 0);
     EXPECT_FALSE(this->values.begin() != this->values.end());
 }
 
@@ -210,6 +211,29 @@ TEST_F(TreeSetTests, StringValuesStayOrdered)
     words.add(String("oak"));
     words.add(String("ash"));
 
-    EXPECT_STREQ(words.toList()[0].encode(), "ash");
-    EXPECT_STREQ(words.toList()[1].encode(), "oak");
+    EXPECT_STREQ(toList(words)[0].encode(), "ash");
+    EXPECT_STREQ(toList(words)[1].encode(), "oak");
+}
+
+TEST_F(TreeSetTests, AlgebraOperatorsEqualsHashAndToString)
+{
+    this->values.add(Number<int>(1));
+    this->values.add(Number<int>(2));
+
+    TreeSet<Number<int>> other;
+    other.add(Number<int>(2));
+    other.add(Number<int>(3));
+
+    TreeSet<Number<int>> same;
+    same.add(Number<int>(2));
+    same.add(Number<int>(1));
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, other);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "{1, 2}");
+    EXPECT_STREQ((this->values | other).toString().encode(), "{1, 2, 3}");
+    EXPECT_STREQ((this->values & other).toString().encode(), "{2}");
+    EXPECT_STREQ((this->values - other).toString().encode(), "{1}");
+    EXPECT_STREQ(TreeSet<Number<int>>().toString().encode(), "{}");
 }

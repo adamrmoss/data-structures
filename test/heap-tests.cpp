@@ -181,3 +181,23 @@ TEST_F(HeapTests, StringValuesLeaveInOrder)
     EXPECT_STREQ(words.remove().encode(), "elm");
     EXPECT_STREQ(words.remove().encode(), "oak");
 }
+
+TEST_F(HeapTests, EqualsHashAndToString)
+{
+    this->values.add(Number<int>(3));
+    this->values.add(Number<int>(1));
+    this->values.add(Number<int>(2));
+
+    Heap<Number<int>> same;
+    same.add(Number<int>(3));
+    same.add(Number<int>(1));
+    same.add(Number<int>(2));
+
+    Heap<Number<int>> empty;
+
+    EXPECT_EQ(this->values, same);
+    EXPECT_NE(this->values, empty);
+    EXPECT_EQ(this->values.hash(), same.hash());
+    EXPECT_STREQ(this->values.toString().encode(), "[1, 3, 2]");
+    EXPECT_STREQ(empty.toString().encode(), "[]");
+}

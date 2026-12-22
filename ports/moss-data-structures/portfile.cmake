@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO adamrmoss/data-structures
     REF "v${VERSION}"
-    SHA512 8b31141d86781be70c3b2bbf4328aa0792f3396e7c14b995d85cfbeeff6a1dc2b825c4c4c3c955af4b4982aac7576a51e53cb4ba65da468d603b74081807843e
+    SHA512 ac18e3fa0720c14ccdf3b0678f9c152886ff1e58dc8445db9ae3e8498c31f9c2ac27e1af817dc6f2978344cb688db409fc7589b5852dafb9b717fb9d4feb6357
     HEAD_REF main
 )
 

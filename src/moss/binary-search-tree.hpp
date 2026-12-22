@@ -2,10 +2,12 @@
 
 #include <stddef.h>
 
-#include <moss/array-list.hpp>
 #include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
+#include <moss/object.hpp>
 #include <moss/pair.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -14,7 +16,7 @@ namespace moss
 /// @tparam K Key type. Supplies compareTo.
 /// @tparam V Value type. Default-constructed for a missing key.
 template <typename K, typename V>
-class BinarySearchTree : public Dictionary<K, V>
+class BinarySearchTree : public Dictionary<K, V>, public Object<BinarySearchTree<K, V>>
 {
 private:
     // One entry, its children, its parent, and the height of this subtree.
@@ -321,24 +323,11 @@ private:
         return copied;
     }
 
-    void collect(const Node* node, ArrayList<Pair<K, V>>& entries) const
-    {
-        // Walk in order: left subtree, this entry, right subtree.
-        if (node == nullptr)
-        {
-            return;
-        }
-
-        this->collect(node->left, entries);
-        entries.push(node->entry);
-        this->collect(node->right, entries);
-    }
-
 public:
     /// Construct an empty tree.
     BinarySearchTree()
-        : root(nullptr)
-        , elementCount(0)
+        : root(nullptr),
+          elementCount(0)
     {
     }
 
@@ -351,8 +340,8 @@ public:
     /// Copy the entries from other.
     /// @param other Tree to copy.
     BinarySearchTree(const BinarySearchTree& other)
-        : root(nullptr)
-        , elementCount(other.elementCount)
+        : root(nullptr),
+          elementCount(other.elementCount)
     {
         this->root = this->copyNode(other.root, nullptr);
     }
@@ -380,8 +369,8 @@ public:
     /// Take the entries from other and leave other empty.
     /// @param other Tree to take.
     BinarySearchTree(BinarySearchTree&& other)
-        : root(other.root)
-        , elementCount(other.elementCount)
+        : root(other.root),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no nodes.
         other.leaveEmpty();
@@ -492,15 +481,6 @@ public:
         return this->findNode(key) != nullptr;
     }
 
-    /// Return every entry as a list of pairs, in key order.
-    /// @return A snapshot of the entries.
-    ArrayList<Pair<K, V>> toList() const override
-    {
-        ArrayList<Pair<K, V>> entries;
-        this->collect(this->root, entries);
-        return entries;
-    }
-
     /// Return how many entries the tree holds.
     /// @return The entry count.
     size_t count() const override
@@ -518,8 +498,8 @@ public:
         Node* node;
 
         Iterator(BinarySearchTree* tree, Node* node)
-            : tree(tree)
-            , node(node)
+            : tree(tree),
+              node(node)
         {
         }
 
@@ -559,8 +539,8 @@ public:
         const Node* node;
 
         ConstIterator(const BinarySearchTree* tree, const Node* node)
-            : tree(tree)
-            , node(node)
+            : tree(tree),
+              node(node)
         {
         }
 
@@ -616,6 +596,68 @@ public:
     ConstIterator end() const
     {
         return ConstIterator(this, nullptr);
+    }
+
+    /// Report whether both trees hold the same key-value pairs.
+    /// @param other Tree to compare.
+    /// @return True when both trees have the same count and identical entries.
+    bool equals(const BinarySearchTree<K, V>& other) const
+    {
+        // Reject trees with different entry counts.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Verify every key maps to an equal value in other.
+        for (const auto& entry : *this)
+        {
+            if (!other.contains(entry.key) || !(other[entry.key] == entry.value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this tree from its entries, independent of tree shape.
+    /// @return The combined entry hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each entry hash so the result depends only on the stored pairs.
+        for (const auto& entry : *this)
+        {
+            hashed += Object<BinarySearchTree<K, V>>::hashOf(entry);
+        }
+
+        return hashed;
+    }
+
+    /// Format this tree in key order as "{key: value, ...}".
+    /// @return The formatted dictionary text.
+    String toString() const
+    {
+        // Format each entry as "key: value" separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
+
+        for (const auto& entry : *this)
+        {
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(entry.key).append(": ").append(entry.value);
+            first = false;
+        }
+
+        builder.append("}");
+        return builder.toString();
     }
 };
 

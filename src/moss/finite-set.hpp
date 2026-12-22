@@ -5,16 +5,16 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <moss/array-list.hpp>
 #include <moss/exception.hpp>
-#include <moss/number.hpp>
-#include <moss/tree-set.hpp>
+#include <moss/object.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
 
 /// Finite subset of `{0, 1, …, n-1}`. Flags live in native `size_t` words.
-class FiniteSet
+class FiniteSet : public Object<FiniteSet>
 {
 private:
     // Bits in one native word.
@@ -82,6 +82,25 @@ private:
         this->flags[this->wordCount - 1] &= this->lastWordMask();
     }
 
+    size_t countPresent() const
+    {
+        // Count set bits across every flag word.
+        size_t total = 0;
+
+        for (size_t word = 0; word < this->wordCount; word++)
+        {
+            size_t bits = this->flags[word];
+
+            while (bits != 0)
+            {
+                bits &= bits - 1;
+                total++;
+            }
+        }
+
+        return total;
+    }
+
     void allocate(size_t universe)
     {
         this->universeSize = universe;
@@ -99,7 +118,7 @@ private:
         memset(this->flags, 0, this->wordCount * sizeof(size_t));
     }
 
-    void rejectIndex(size_t index) const
+    void validateIndex(size_t index) const
     {
         // Reject an index outside the universe.
         if (index >= this->universeSize)
@@ -152,10 +171,10 @@ public:
     /// Construct an empty subset of `{0, 1, …, universe-1}`.
     /// @param universe Count of indices in the universe.
     explicit FiniteSet(size_t universe)
-        : flags(nullptr)
-        , wordCount(0)
-        , universeSize(0)
-        , elementCount(0)
+        : flags(nullptr),
+          wordCount(0),
+          universeSize(0),
+          elementCount(0)
     {
         this->allocate(universe);
     }
@@ -169,10 +188,10 @@ public:
     /// Copy the flags from other.
     /// @param other Set to copy.
     FiniteSet(const FiniteSet& other)
-        : flags(nullptr)
-        , wordCount(0)
-        , universeSize(0)
-        , elementCount(0)
+        : flags(nullptr),
+          wordCount(0),
+          universeSize(0),
+          elementCount(0)
     {
         this->allocate(other.universeSize);
         this->elementCount = other.elementCount;
@@ -209,10 +228,10 @@ public:
     /// Take the flags from other and leave other empty.
     /// @param other Set to take.
     FiniteSet(FiniteSet&& other)
-        : flags(other.flags)
-        , wordCount(other.wordCount)
-        , universeSize(other.universeSize)
-        , elementCount(other.elementCount)
+        : flags(other.flags),
+          wordCount(other.wordCount),
+          universeSize(other.universeSize),
+          elementCount(other.elementCount)
     {
         // Leave the source holding no words.
         other.leaveEmpty();
@@ -248,7 +267,7 @@ public:
     /// @param index Index to insert.
     void add(size_t index)
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
 
         // Leave a present index in place.
         if (this->holds(index))
@@ -264,7 +283,7 @@ public:
     /// @param index Index to remove.
     void remove(size_t index)
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
 
         // Reject an index that is absent.
         if (!this->holds(index))
@@ -281,7 +300,7 @@ public:
     /// @return True when the index is present.
     bool contains(size_t index) const
     {
-        this->rejectIndex(index);
+        this->validateIndex(index);
         return this->holds(index);
     }
 
@@ -306,36 +325,6 @@ public:
         return this->universeSize;
     }
 
-    /// Return every present index as a list, in ascending order.
-    /// @return A snapshot of the indices.
-    ArrayList<size_t> toList() const
-    {
-        ArrayList<size_t> values;
-
-        // Copy each present index in order.
-        for (auto index : *this)
-        {
-            values.push(index);
-        }
-
-        return values;
-    }
-
-    /// Return every present index as an ordered set of boxed values.
-    /// @return A snapshot of the indices.
-    TreeSet<Number<size_t>> toSet() const
-    {
-        TreeSet<Number<size_t>> values;
-
-        // Box each present index.
-        for (auto index : *this)
-        {
-            values.add(Number<size_t>(index));
-        }
-
-        return values;
-    }
-
     /// Return the union of this set and other.
     /// @param other Set to unite with this set.
     /// @return A set holding every index present in either set.
@@ -351,8 +340,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the union of this set and other.
+    /// @param other Set to unite with this set.
+    /// @return A set holding every index present in either set.
+    FiniteSet operator|(const FiniteSet& other) const
+    {
+        return this->unite(other);
     }
 
     /// Return the intersection of this set and other.
@@ -370,8 +367,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the intersection of this set and other.
+    /// @param other Set to intersect with this set.
+    /// @return A set holding every index present in both sets.
+    FiniteSet operator&(const FiniteSet& other) const
+    {
+        return this->intersect(other);
     }
 
     /// Return the indices present here and absent from other.
@@ -389,8 +394,16 @@ public:
         }
 
         result.maskLastWord();
-        result.elementCount = result.toList().count();
+        result.elementCount = result.countPresent();
         return result;
+    }
+
+    /// Return the indices present here and absent from other.
+    /// @param other Set to subtract from this set.
+    /// @return A set holding every index present here and absent from other.
+    FiniteSet operator-(const FiniteSet& other) const
+    {
+        return this->difference(other);
     }
 
     /// Return the indices in the universe that this set does not hold.
@@ -420,8 +433,8 @@ public:
         size_t index;
 
         Iterator(const FiniteSet* set, size_t index)
-            : set(set)
-            , index(index)
+            : set(set),
+              index(index)
         {
         }
 
@@ -463,6 +476,68 @@ public:
     Iterator end() const
     {
         return Iterator(this, this->universeSize);
+    }
+
+    /// Report whether both sets hold the same present indices.
+    /// @param other Set to compare.
+    /// @return True when both sets have the same count and identical membership.
+    bool equals(const FiniteSet& other) const
+    {
+        // Reject sets with different element counts.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Verify every present index exists in other.
+        for (auto index : *this)
+        {
+            if (index >= other.universeSize || !other.holds(index))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this set from its present indices, independent of universe size.
+    /// @return The combined index hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each present index hash so the result depends only on membership.
+        for (auto index : *this)
+        {
+            hashed += Object<FiniteSet>::hashOf(index);
+        }
+
+        return hashed;
+    }
+
+    /// Format this set as "{0, 2}".
+    /// @return The formatted set text.
+    String toString() const
+    {
+        // Format each present index separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
+
+        for (auto index : *this)
+        {
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(index);
+            first = false;
+        }
+
+        builder.append("}");
+        return builder.toString();
     }
 };
 

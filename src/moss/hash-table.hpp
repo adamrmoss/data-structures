@@ -4,10 +4,12 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <moss/array-list.hpp>
 #include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
+#include <moss/object.hpp>
 #include <moss/pair.hpp>
+#include <moss/string-builder.hpp>
+#include <moss/string.hpp>
 
 namespace moss
 {
@@ -16,7 +18,7 @@ namespace moss
 /// @tparam K Key type. Supplies hash and equality.
 /// @tparam V Value type. Default-constructed for a missing key.
 template <typename K, typename V>
-class HashTable : public Dictionary<K, V>
+class HashTable : public Dictionary<K, V>, public Object<HashTable<K, V>>
 {
 private:
     // One entry and the next collision in the same bucket.
@@ -319,21 +321,6 @@ public:
         return this->findNode(key) != nullptr;
     }
 
-    /// Return every entry as a list of pairs.
-    /// @return A snapshot of the entries.
-    ArrayList<Pair<K, V>> toList() const override
-    {
-        ArrayList<Pair<K, V>> entries;
-
-        // Copy every live entry.
-        for (const auto& entry : *this)
-        {
-            entries.push(entry);
-        }
-
-        return entries;
-    }
-
     /// Return how many entries the table holds.
     /// @return The entry count.
     size_t count() const override
@@ -503,6 +490,68 @@ public:
     ConstIterator end() const
     {
         return ConstIterator(this, this->bucketCount, nullptr);
+    }
+
+    /// Report whether both tables hold the same key-value pairs.
+    /// @param other Table to compare.
+    /// @return True when both tables have the same count and identical entries.
+    bool equals(const HashTable<K, V>& other) const
+    {
+        // Reject tables with different entry counts.
+        if (this->elementCount != other.elementCount)
+        {
+            return false;
+        }
+
+        // Verify every key maps to an equal value in other.
+        for (const auto& entry : *this)
+        {
+            if (!other.contains(entry.key) || !(other[entry.key] == entry.value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Hash this table from its entries, independent of bucket order.
+    /// @return The combined entry hash.
+    size_t hash() const
+    {
+        size_t hashed = 0;
+
+        // Sum each entry hash so the result is independent of bucket layout.
+        for (const auto& entry : *this)
+        {
+            hashed += Object<HashTable<K, V>>::hashOf(entry);
+        }
+
+        return hashed;
+    }
+
+    /// Format this table as "{key: value, ...}".
+    /// @return The formatted dictionary text.
+    String toString() const
+    {
+        // Format each entry as "key: value" separated by ", " inside braces.
+        StringBuilder builder;
+        builder.append("{");
+        bool first = true;
+
+        for (const auto& entry : *this)
+        {
+            if (!first)
+            {
+                builder.append(", ");
+            }
+
+            builder.append(entry.key).append(": ").append(entry.value);
+            first = false;
+        }
+
+        builder.append("}");
+        return builder.toString();
     }
 };
 

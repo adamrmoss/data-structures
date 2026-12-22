@@ -110,3 +110,11 @@ TEST_F(NumberTests, OrdersByValue)
     EXPECT_GT(one, zero);
     EXPECT_EQ(zero, Number<size_t>(0));
 }
+
+TEST_F(NumberTests, ToStringFormatsPrimitiveValue)
+{
+    EXPECT_STREQ(Number<int>(0).toString().encode(), "0");
+    EXPECT_STREQ(Number<int>(-42).toString().encode(), "-42");
+    EXPECT_STREQ(Number<size_t>(123).toString().encode(), "123");
+    EXPECT_STREQ(Number<double>(1.5).toString().encode(), "1.5");
+}
