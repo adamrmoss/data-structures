@@ -1,6 +1,6 @@
 # data-structures
 
-Header-only C++20 data structures library. Public types live in namespace `moss`. A consumer includes a header and instantiates the templates.
+Header-only C++20 data structures library. Public types live in namespace `moss`. A consumer includes `moss/data-structures.hpp` or a type header and instantiates the templates.
 
 Homepage: [https://github.com/adamrmoss/data-structures](https://github.com/adamrmoss/data-structures)
 
@@ -11,7 +11,7 @@ License: MIT. See [LICENSE](LICENSE).
 
 ## How the library works
 
-Each public type is a header under `src/moss/`, installed as `include/moss/`. Include the header for the type you use, for example `#include <moss/linked-list.hpp>`.
+Each public type is a header under `src/moss/`, installed as `include/moss/`. Include `moss/data-structures.hpp` for the whole library, or include the header for the type you use, for example `#include <moss/linked-list.hpp>`.
 
 Abstract bases own the shared contract:
 
@@ -60,6 +60,8 @@ Headers form an acyclic 5-layer hierarchy:
 3. **Concrete structures:** `array-list.hpp`, `linked-list.hpp`, `grid.hpp`, `finite-set.hpp`, `hash-table.hpp`, `binary-search-tree.hpp`, `heap.hpp`, `hash-set.hpp`, `tree-set.hpp`
 4. **Cross-cutting & streams:** `text.hpp`, `collections.hpp`, `input.hpp`, `output.hpp`
 
+`data-structures.hpp` includes every public header.
+
 `HashTable` and `HashSet` keys supply `hash()` and `operator==`. `BinarySearchTree` and `TreeSet` keys supply `compareTo`. `Number`, `Character`, and `String` already do both.
 
 A non-const dictionary `operator[]` inserts a default-constructed value when the key is absent. A const `operator[]` throws `Exception("key")` for a missing key. `remove` throws `Exception("key")` or `Exception("value")` when the entry is absent. List `operator[]` throws `Exception("index")`. Grid `operator()` throws `Exception("index")`. `pop` and `shift` on an empty list throw `Exception("empty")`. `String` rejects a null C string with `Exception("text")` and ill-formed UTF-8 with `Exception("text")`. `Character` rejects a code point outside U+0000 through U+10FFFF with `Exception("codePoint")`.
@@ -67,11 +69,7 @@ A non-const dictionary `operator[]` inserts a default-constructed value when the
 Concrete collections copy, assign, move, and move-assign. Copying through `List`, `Set`, or `Dictionary` is deleted. `ArrayList`, `LinkedList`, `HashTable`, `BinarySearchTree`, `HashSet`, `TreeSet`, `Grid`, and `String` support range-for.
 
 ```cpp
-#include <moss/array-list.hpp>
-#include <moss/grid.hpp>
-#include <moss/hash-table.hpp>
-#include <moss/number.hpp>
-#include <moss/string.hpp>
+#include <moss/data-structures.hpp>
 
 using namespace moss;
 
@@ -98,7 +96,7 @@ find_package(moss-data-structures CONFIG REQUIRED)
 target_link_libraries(app PRIVATE moss::data-structures)
 ```
 
-`moss::data-structures` carries the include path and C++20. Link that target, then include the headers the program uses.
+`moss::data-structures` carries the include path and C++20. Link that target, then include `<moss/data-structures.hpp>`, or include the headers the program uses.
 
 ### vcpkg
 
