@@ -1,5 +1,6 @@
 #pragma once
 
+#include <new>
 #include <stddef.h>
 #include <stdint.h>
 
