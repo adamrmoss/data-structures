@@ -112,8 +112,7 @@ TEST_F(InputTests, MoveTransfersOwnershipAndLeavesSourceAtEnd)
 
 TEST_F(InputTests, StandardInputConstructsWithoutClosingStdin)
 {
-    auto in = Input::standard();
-    EXPECT_EQ(in.read(nullptr, 0), 0);
+    EXPECT_EQ(cin.read(nullptr, 0), 0);
 }
 
 TEST_F(InputTests, FileReadsLinesAndByteChunks)

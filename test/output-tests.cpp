@@ -167,13 +167,11 @@ TEST_F(OutputTests, MoveTransfersOwnershipAndMovedFromRejectsWrite)
 
 TEST_F(OutputTests, StandardErrorAndNonMemoryTextRejection)
 {
-    auto out = Output::standard();
-    auto err = Output::error();
-    out.flush();
-    err.flush();
+    cout.flush();
+    cerr.flush();
 
-    expectException([&]() { out.text(); }, "memory");
-    expectException([&]() { err.text(); }, "memory");
+    expectException([&]() { cout.text(); }, "memory");
+    expectException([&]() { cerr.text(); }, "memory");
 }
 
 TEST_F(OutputTests, FileWritesClosesAndRejectsBadPath)

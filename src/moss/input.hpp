@@ -291,4 +291,7 @@ public:
     }
 };
 
+/// Standard input stream wrapping the process `stdin`.
+inline Input cin = Input::standard();
+
 }
