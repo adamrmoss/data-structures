@@ -114,8 +114,7 @@ private:
             return;
         }
 
-        this->flags = new size_t[this->wordCount];
-        memset(this->flags, 0, this->wordCount * sizeof(size_t));
+        this->flags = new size_t[this->wordCount]();
     }
 
     void validateIndex(size_t index) const

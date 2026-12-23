@@ -80,7 +80,7 @@ private:
             nextCapacity *= 2;
         }
 
-        auto nextBuffer = new char[nextCapacity];
+        auto nextBuffer = new char[nextCapacity]();
 
         if (this->byteCount > 0)
         {

@@ -2,7 +2,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 #include <moss/dictionary.hpp>
 #include <moss/exception.hpp>
@@ -111,8 +110,7 @@ private:
         }
 
         // Allocate empty buckets, then relink every live node.
-        auto nextBuckets = new Node*[newCount];
-        memset(nextBuckets, 0, newCount * sizeof(Node*));
+        auto nextBuckets = new Node*[newCount]();
 
         if (this->buckets != nullptr)
         {

@@ -10,8 +10,8 @@
 namespace moss
 {
 
-/// Rectangular matrix. Each cell starts as a default-constructed `E`.
-/// @tparam E Element type. Default-constructed, then copied in.
+/// Rectangular matrix. Each cell starts as a value-initialized `E`.
+/// @tparam E Element type. Value-initialized, then copied in.
 template <typename E>
 class Grid : public Object<Grid<E>>
 {
@@ -41,12 +41,12 @@ private:
             return;
         }
 
-        // Own one default-constructed row for each row index.
-        this->cells = new E*[rows];
+        // Own one value-initialized row for each row index.
+        this->cells = new E*[rows]();
 
         for (size_t row = 0; row < rows; row++)
         {
-            this->cells[row] = new E[columns];
+            this->cells[row] = new E[columns]();
         }
     }
 
@@ -82,7 +82,7 @@ private:
     }
 
 public:
-    /// Construct a matrix of default-constructed cells.
+    /// Construct a matrix of value-initialized cells.
     /// @param rows Row count.
     /// @param columns Column count.
     Grid(size_t rows, size_t columns)
