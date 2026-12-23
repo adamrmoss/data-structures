@@ -77,7 +77,7 @@ private:
         }
 
         // Allocate the larger buffer before disturbing the live elements.
-        auto nextSlots = new Slot[newCapacity];
+        auto nextSlots = new Slot[newCapacity]();
 
         // Move each live element into the new buffer.
         for (size_t index = 0; index < this->elementCount; index++)
@@ -125,7 +125,7 @@ public:
         }
 
         // Own a buffer of the same capacity and copy the live elements.
-        this->slots = new Slot[other.capacity];
+        this->slots = new Slot[other.capacity]();
         this->capacity = other.capacity;
 
         for (size_t index = 0; index < other.elementCount; index++)
