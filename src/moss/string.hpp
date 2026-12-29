@@ -27,7 +27,7 @@ private:
     void leaveEmpty()
     {
         // Own a new empty C string. The caller has already taken the previous buffers.
-        auto emptied = new char[1];
+        auto emptied = new char[1]();
         emptied[0] = '\0';
         this->bytes = emptied;
         this->characters = nullptr;
@@ -73,7 +73,7 @@ private:
     static char* copyBytes(const char* source, size_t count)
     {
         // Own a C string of count bytes plus a terminator.
-        auto copied = new char[count + 1];
+        auto copied = new char[count + 1]();
 
         if (count > 0)
         {
@@ -95,7 +95,7 @@ private:
         // Release the bytes when the character array cannot be allocated.
         try
         {
-            return new Character[count];
+            return new Character[count]();
         }
         catch (...)
         {
@@ -240,7 +240,7 @@ private:
     {
         // Measure the UTF-8 form before allocating either buffer.
         size_t bytesSeen = String::encodedSize(characterSource, sourceCharacterCount);
-        char* copiedBytes = new char[bytesSeen + 1];
+        char* copiedBytes = new char[bytesSeen + 1]();
         Character* copiedCharacters = String::copyEncodedCharacters(copiedBytes, characterSource, sourceCharacterCount);
         String::writeEncoded(copiedBytes, copiedCharacters, sourceCharacterCount);
         copiedBytes[bytesSeen] = '\0';
@@ -296,7 +296,7 @@ public:
         }
 
         // Own a copy of the validated C string, then decode each code point into the character array.
-        auto copiedBytes = new char[bytesSeen + 1];
+        auto copiedBytes = new char[bytesSeen + 1]();
         strcpy(copiedBytes, text);
         Character* copiedCharacters = String::allocateCharacters(copiedBytes, charactersSeen);
 
@@ -876,7 +876,7 @@ public:
         // Reject a size that would wrap, then own one combined buffer.
         size_t joinedByteCount = String::added(left.byteCount, right.byteCount);
         size_t joinedCharacterCount = String::added(left.characterCount, right.characterCount);
-        char* ownedBytes = new char[joinedByteCount + 1];
+        char* ownedBytes = new char[joinedByteCount + 1]();
         Character* ownedCharacters = String::allocateCharacters(ownedBytes, joinedCharacterCount);
         String::place(ownedBytes, ownedCharacters, 0, 0, left);
         String::place(ownedBytes, ownedCharacters, left.byteCount, left.characterCount, right);
@@ -917,7 +917,7 @@ public:
         // Reject a size that would wrap, then own one repeated buffer.
         size_t joinedByteCount = String::repeated(text.byteCount, count);
         size_t joinedCharacterCount = String::repeated(text.characterCount, count);
-        char* ownedBytes = new char[joinedByteCount + 1];
+        char* ownedBytes = new char[joinedByteCount + 1]();
         Character* ownedCharacters = String::allocateCharacters(ownedBytes, joinedCharacterCount);
 
         for (size_t repeat = 0; repeat < count; repeat++)

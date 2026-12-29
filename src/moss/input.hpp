@@ -68,7 +68,7 @@ private:
         // Copy the source bytes into an owned buffer.
         if (count > 0)
         {
-            this->buffer = new char[count];
+            this->buffer = new char[count]();
             memcpy(this->buffer, bytes, count);
         }
     }
@@ -227,7 +227,7 @@ public:
     {
         size_t lineCapacity = Input::INITIAL_LINE_CAPACITY;
         size_t lineCount = 0;
-        auto line = new char[lineCapacity];
+        auto line = new char[lineCapacity]();
 
         // Accumulate bytes until newline or EOF.
         try
@@ -249,7 +249,7 @@ public:
                     }
 
                     size_t nextCapacity = lineCapacity * 2;
-                    auto nextLine = new char[nextCapacity];
+                    auto nextLine = new char[nextCapacity]();
                     memcpy(nextLine, line, lineCount);
                     delete[] line;
                     line = nextLine;

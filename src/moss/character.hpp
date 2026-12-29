@@ -51,7 +51,7 @@ public:
     /// Highest Unicode code point, U+10FFFF.
     static constexpr char32_t MAX_CODE_POINT = 0x10FFFF;
 
-    /// Store U+0000. Also the slot constructor for `new Character[count]`.
+    /// Store U+0000. Also the slot constructor for `new Character[count]()`.
     Character()
         : codePointValue(0)
     {

@@ -56,7 +56,7 @@ private:
         }
 
         // Allocate the larger array before moving existing parts.
-        auto nextParts = new String[nextCapacity];
+        auto nextParts = new String[nextCapacity]();
 
         for (size_t index = 0; index < this->partCount; index++)
         {
@@ -110,7 +110,7 @@ public:
         }
 
         // Own a new array sized to other's capacity and copy live parts.
-        this->parts = new String[other.capacity];
+        this->parts = new String[other.capacity]();
         this->capacity = other.capacity;
 
         for (size_t index = 0; index < other.partCount; index++)
@@ -388,7 +388,7 @@ public:
         }
 
         // Allocate one buffer, copy each part once, then build the String.
-        auto buffer = new char[totalBytes + 1];
+        auto buffer = new char[totalBytes + 1]();
 
         try
         {
