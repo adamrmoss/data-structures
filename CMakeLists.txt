@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     data-structures
-    VERSION 1.3.4
+    VERSION 1.3.5
     DESCRIPTION "Header-only C++ data structures library"
     LANGUAGES CXX
 )

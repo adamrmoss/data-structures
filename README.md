@@ -148,11 +148,33 @@ Configure the consumer with the vcpkg toolchain, then build.
 
 ### Release
 
-The CMake project version, the vcpkg port version, and the Git tag stay in step. Version `1.2.1` uses tag `v1.2.1`.
+The CMake project version, the vcpkg port version, the registry baseline, and the Git tag stay in step. Version `1.3.5` uses tag `v1.3.5`.
 
-1. Set the version in `CMakeLists.txt` and `ports/moss-data-structures/vcpkg.json`.
-2. Commit that tree, tag `v` plus the version, and push the branch and the tag.
-3. Run `./registry`. It reads the port version and hashes that tag. If it rewrites the SHA512, commit `ports/moss-data-structures/portfile.cmake` and run `./registry` again.
-4. Commit `versions/` and push. The registry baseline is the commit that contains those files.
+Check `origin` before choosing the next version. The local tree can lag the published tags.
+
+```bash
+git ls-remote --tags origin
+```
+
+1. Set the next unused version in `CMakeLists.txt`, `ports/moss-data-structures/vcpkg.json`, and `versions/baseline.json`.
+2. Commit, tag, and push the branch and the tag. Stop if the tag push fails. `./registry` hashes whatever archive GitHub already has for that tag name.
+3. Run `./registry`. The first run writes the SHA512 into `ports/moss-data-structures/portfile.cmake` and does not update `versions/`.
+4. Commit that hash, then run `./registry` again. The second run writes `versions/m-/moss-data-structures.json`.
+5. Commit `versions/` and push. The registry baseline is the commit that contains those files.
+
+```bash
+git add .
+git commit -m "Release X.Y.Z."
+git tag vX.Y.Z
+git push origin HEAD
+git push origin vX.Y.Z
+./registry
+git add .
+git commit -m "Record the X.Y.Z registry hash."
+./registry
+git add .
+git commit -m "Record the X.Y.Z registry version."
+git push origin HEAD
+```
 
 `./registry` needs POSIX `sh`, `git`, `curl`, `shasum`, and `awk`. It uses the same vcpkg tree as `./tests`.

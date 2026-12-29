@@ -22,7 +22,7 @@ Header-only library. Public headers live in `src/moss/`. Tests live in `test/`. 
 using namespace moss;
 
 LinkedList<int> values;
-values.add(1);
+values.push(1);
 ```
 
 | Path | Role |
@@ -43,7 +43,7 @@ The CMake target is an interface library: it carries the include path and C++20.
 
 - `classic-oo.mdc` — inheritance, plain type names
 - `collaborative-workflow.mdc` — work with the user; design before code; finish the requested work
-- `cpp-standards.mdc` — casing, braces, `this->`, `auto`
+- `cpp-standards.mdc` — Java-style names and contracts, C++ initialization and ownership, casing, braces, `this->`, `auto`
 - `documentation-standards.mdc` — contract comments and method-body comments
 - `domain-decomposition.mdc` — no `Helper`, `Util`, or `Extensions`
 - `library-boundary.mdc` — C substrate, `new` / `delete`
