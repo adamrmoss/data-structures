@@ -7,6 +7,22 @@ alwaysApply: true
 
 C++20. Namespace `moss`. Types are templates, in the same role as Java generics.
 
+## Java ethos and the C++ object model
+
+Keep the Java ethos for the shape a caller sees: type names, method names, and contracts such as `equals`, `hash`, `toString`, `compareTo`, `isEmpty`, and `of`. Templates play the role of Java generics. Classic OO stays: `List` / `LinkedList`, `Set` / `HashSet`, `Object` / `Comparable`. Boxing types stay: `Character`, `Number<N>`, `String`. Method bodies use `this->`. A `.cpp` file imports a whole namespace.
+
+Use the C++ object model for how objects live. Java ethos stops where it would fight those features:
+
+- Member initializer lists, including delegating constructors
+- RAII: the destructor releases what the object owns
+- Copy, move, and assignment defined or deleted
+- `new` / `delete`, placement `new`, `override`, `= default`, `= delete`
+- `nullptr`, `static_cast`, `const`, references, and range-for
+- CRTP for `Object<O>` so identity resolves while compiling
+- Virtual destructors on polymorphic bases `List`, `Set`, and `Dictionary`
+
+The library-boundary ban on C++ standard-library facilities, including `unique_ptr`, is a project boundary. It does not justify avoiding initializer lists, move, or RAII.
+
 ## Casing
 
 - Types: `PascalCase` (`LinkedList`)
